@@ -10,6 +10,9 @@ covers each change in detail, under its item number (M-E1, M-G2 and so on).
 
 ## Unreleased
 
+- **A crafted player name or chat line can no longer crash you through the
+  error log.** With `ErrorLog 1`, each console line was written to
+  `error.log` as a format string. (M-E73)
 - **Subtitles are centred on wide screens.** In play and in cut-scenes
   they sat left of the middle at any resolution wider than 4:3. (M-G2)
 - **Installing needs only your two discs.** The data of Sierra's free

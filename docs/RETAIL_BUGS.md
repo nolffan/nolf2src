@@ -992,7 +992,8 @@ Only the operator can type it, unlike the remote players' names and chat
 `CServerDlg` (NOLF2Srv.exe) · `src/Game/ServerApp/ServerDlg.cpp`,
 `ScmdConsoleDriver_ServerApp.cpp`;
 `CLTServer::CPrint`, `0x1002c875` (server.dll) · `src/Engine/runtime/server/src/serverde_impl.cpp`;
-`CInterfaceMgr::OnMessage` (CShell.dll) · `src/Game/ClientShellDLL/ClientShellShared/InterfaceMgr.cpp`
+`CInterfaceMgr::OnMessage` (CShell.dll) · `src/Game/ClientShellDLL/ClientShellShared/InterfaceMgr.cpp`;
+`PrintToErrorLog`, `0x42a120` (lithtech.exe) · `src/Engine/runtime/client/src/errorlog.cpp`
 
 > **FIXED in the modern build, on the server** (`NOLF2SRC_MODERN`,
 > MODERN.md M-G5): the game server prints names and chat through `"%s"`,
@@ -1002,10 +1003,11 @@ Only the operator can type it, unlike the remote players' names and chat
 > A client connected to a modern server, retail or not, so never receives a
 > `%`. And (M-E40) the engine's `CLTServer::CPrint` passes its formatted
 > line on with a `"%s"` format, and (M-G80) the client prints its kill and
-> tag lines through `"%s"`, so a modern client is safe on a retail server
-> too. The release build keeps the retail calls.
+> tag lines through `"%s"`, and (M-E73) the engine writes each console
+> line to the error log as text, so a modern client is safe on a retail
+> server too. The release build keeps the retail calls.
 
-NOLF1's LithTech format-string hole, wider in NOLF2. On the server, a taunt
+NOLF1's LithTech format-string hole (CVE-2004-1500), wider in NOLF2. On the server, a taunt
 line goes straight to `CPrint(szString)`, and a chat line is `sprintf`ed
 with the name and then printed with `CPrint(szMsg)`. The engine's
 `CLTServer::CPrint` formats its arguments and passes the result to
@@ -1013,7 +1015,10 @@ with the name and then printed with `CPrint(szMsg)`. The engine's
 dedicated server the line reaches `CServerDlg::WriteConsoleString`, which
 formats it a third time, and the server log, `fprintf(file, line)`, a
 fourth. On every client the kill and tag messages are built with the
-player's name and printed with `CPrint(szTmp)`. A `%n` in a name or a chat
+player's name and printed with `CPrint(szTmp)`. And with the error log on
+(`ErrorLog 1`), the client's engine writes every console line -- chat and
+names included -- to `error.log` with `fprintf(g_ErrorLogFP, pMsg)` (it
+also reads the byte before an empty line). A `%n` in a name or a chat
 line writes through the stack on the server and on everyone who sees it.
 
 ### A chat line overruns a stack buffer
