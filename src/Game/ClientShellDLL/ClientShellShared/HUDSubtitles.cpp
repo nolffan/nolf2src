@@ -243,6 +243,11 @@ LTBOOL CHUDSubtitles::Show(int nStringId, LTVector vSpeakerPos, LTFLOAT fRadius,
 	}
 
 	m_DisplayRect.x = (float)pos.x * m_fScale;
+#ifdef NOLF2SRC_MODERN
+	// MODERN.md M-G2: the box is centred on the 640x480 page, so on a wide
+	// screen it moves with the page's left edge (it kept to the screen's)
+	m_DisplayRect.x += (float)g_pInterfaceResMgr->GetXOffset();
+#endif
 	m_DisplayRect.y = (float)pos.y * m_fScale;
 	m_DisplayRect.width = (float)width * m_fScale;
 	m_DisplayRect.height = 2.0f + (float)m_nMaxLines * (float)m_nFontSize;
@@ -329,6 +334,9 @@ void CHUDSubtitles::SetScale(float fScale)
 
 
 		m_DisplayRect.x = (float)pos.x * m_fScale;
+#ifdef NOLF2SRC_MODERN
+		m_DisplayRect.x += (float)g_pInterfaceResMgr->GetXOffset();	// M-G2, as in Show
+#endif
 		m_DisplayRect.y = (float)pos.y * m_fScale;
 		m_DisplayRect.width = (float)width * m_fScale;
 		m_DisplayRect.height = (float)m_nMaxLines * (float)m_nFontSize;

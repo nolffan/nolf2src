@@ -10,6 +10,8 @@ covers each change in detail, under its item number (M-E1, M-G2 and so on).
 
 ## Unreleased
 
+- **Subtitles are centred on wide screens.** In play and in cut-scenes
+  they sat left of the middle at any resolution wider than 4:3. (M-G2)
 - **Installing needs only your two discs.** The data of Sierra's free
   English 1.3 update now comes with each release, as `nolf2src.rez`, so
   `nolf2-update_1x3.exe` is no longer needed. The archive is about 70 MB
