@@ -4,6 +4,9 @@
 #   ./linux-install.sh <disc image> <disc image>
 #   ./linux-install.sh                 (finds them in this directory or the
 #                                       one above it)
+#   ./linux-install.sh --prepare       (prepares the retail files that you
+#                                       copied here yourself)
+#   ./linux-install.sh --verify        (checks the retail files here)
 #
 # The images are the two discs of No One Lives Forever 2 -- the European or
 # the USA release -- in either order, each as any of
@@ -14,46 +17,239 @@
 #
 # (The data of Sierra's free English 1.3 update comes with the release:
 # nolf2src.rez and the shipped settings, assets/README.md.) First the
-# script checks that this directory is the release
-# unpacked, and nothing else: every file SHA256SUMS lists is here and
-# unchanged, and no file is here that the release does not have, nor one the
-# game writes as it runs (check_dir; it refuses a release copied over
-# another installation). A .bin, .cue or .zip is then converted to a
-# temporary .iso in this directory (about 0.6 GB a disc, removed at the
-# end). The script checks each file's SHA-256, then copies the game's data
-# out of them into this directory -- the .rez archives (with the retail game
-# DLLs inside them zeroed: the game DLLs here are built from source), the
-# movies, and Bink and the Microsoft runtime where this build uses them --
-# and the shipped settings and default profile if there are none, and
-# checks every file it writes. Nothing is
-# installed or run from the discs, and nothing else is changed. It can be
-# run again: a file already in place is checked and kept, and saves,
-# profiles, settings, logs and screenshots are left alone. Then play with
-# ./linux-run.sh.
+# script checks that this directory is the release unpacked, and nothing
+# else: every file SHA256SUMS lists is here and unchanged, and no file is
+# here that the release does not have, nor one the game writes as it runs
+# (check_dir; it refuses a release copied over another installation). A
+# .bin, .cue or .zip is then converted to a temporary .iso in this
+# directory (about 0.6 GB a disc, removed at the end). The script checks
+# each image's SHA-256, then copies the game's data out of them into this
+# directory -- the .rez archives, the movies, and Bink and the Microsoft
+# runtime where this build uses them -- and checks every file it writes.
+# Then it does what --prepare and --verify do. Nothing is installed or run
+# from the discs, and nothing else is changed. It can be run again: a file
+# already in place is checked and kept, and saves, profiles, settings, logs
+# and screenshots are left alone. Then play with ./linux-run.sh.
+#
+# --prepare: in the retail .rez archives here, write zeros over the retail
+# game DLLs (the game DLLs here are built from source). It reads the
+# directory of each archive and finds the DLLs by name, thus it works on
+# the archives of any edition. It also makes the settings (autoexec.cfg,
+# Profiles/Default.prf) from the shipped ones (autoexec.cfg.retail,
+# Default.prf.retail), if they are not there. A prepared file stays as it
+# is. Use it after you copy the retail files from an installed game
+# (docs/INSTALL.md, "Manual install").
+#
+# --verify: check each retail file here against RETAIL.sha256, and show
+# each file as OK, MISSING or DIFFERENT. The exit status is 0 only if each
+# file is OK. It needs no disc image.
 #
 # NOLF2's setup stores its files compressed, in InstallShield cabinets that
-# span both discs: python3 (its zlib) unpacks them, with bash, sha256sum, stat and sed
-# (GNU coreutils; a Steam Deck has them all). The list of files, at the end
-# of this script, says for each one which bytes of which image it is made
-# of (build/mkinstall.py).
+# span both discs: python3 (its zlib) unpacks them, with bash, sha256sum,
+# stat and sed (GNU coreutils; a Steam Deck has them all). --prepare needs
+# python3, --verify sha256sum. The list of files, at the end of this
+# script, says for each one which bytes of which image it is made of
+# (build/mkinstall.py).
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SELF="$HERE/$(basename "${BASH_SOURCE[0]}")"
 ME=linux-install.sh
 
-for t in python3 sha256sum stat sed; do
+MODE=install
+case "${1:-}" in
+--prepare) MODE=prepare; shift ;;
+--verify)  MODE=verify; shift ;;
+-h|--help) sed -n '2,9p' "$SELF" | sed 's/^# \{0,1\}//'; exit 0 ;;
+-*)        echo "$ME: $1: not an option (--prepare, --verify, or the disc images)" >&2; exit 2 ;;
+esac
+if [ "$MODE" != install ] && [ $# -gt 0 ]; then
+    echo "$ME: --$MODE takes no arguments" >&2
+    exit 2
+fi
+case $MODE in
+install) TOOLS="python3 sha256sum stat sed" ;;
+prepare) TOOLS="python3" ;;
+verify)  TOOLS="sha256sum" ;;
+esac
+for t in $TOOLS; do
     command -v "$t" >/dev/null || { echo "$ME: needs $t" >&2; exit 1; }
 done
 
 data() { sed -n '/^__NOLF2_INSTALL_DATA__$/,$p' "$SELF" | tail -n +2; }
 
+# prepare: --prepare (the list's P and O lines). python3 reads the
+# directory of each archive: a REZ archive (RezMgr, version 1) has a header
+# (127 bytes of text, then the version, the position and the size of its
+# root directory), and each directory is a list of entries: a directory
+# (type 1, its position, size and time, its name) or a resource (type 0,
+# its position, size, time, ID, type, number of keys, its name, its
+# comment, its keys). The extension of a resource's name is its type,
+# reversed ("LLD" is .dll). It writes zeros over the data of the named
+# resources, in a copy that then replaces the archive (thus a link to
+# another file stays as it is).
+prepare() {
+    python3 - "$SELF" "$HERE" <<'PY'
+import os, shutil, struct, sys
+self_path, here = sys.argv[1], sys.argv[2]
+text = open(self_path, "rb").read().decode("latin-1")
+marker = "\n__NOLF2_INSTALL_DATA__\n"
+lines = text[text.index(marker) + len(marker):].splitlines()
+CHUNK = 1 << 20
+
+def entries(f):
+    """{lower-case name: (name, offset, size)} of each resource."""
+    f.seek(0, 2)
+    end = f.tell()
+    f.seek(0)
+    head = f.read(139)
+    if len(head) < 139 or b"RezMgr" not in head[:127]:
+        raise ValueError("not a REZ archive")
+    version, root, rsize = struct.unpack_from("<3I", head, 127)
+    if version != 1:
+        raise ValueError(f"REZ version {version}, not 1")
+    out, todo, seen = {}, [(root, rsize, "")], set()
+    def cstr(data, off):
+        z = data.index(b"\0", off)
+        return data[off:z].decode("latin-1"), z + 1
+    try:
+        while todo:
+            pos, size, prefix = todo.pop()
+            if pos + size > end or (pos, size) in seen:
+                raise ValueError("a damaged directory")
+            seen.add((pos, size))
+            f.seek(pos)
+            data = f.read(size)
+            off = 0
+            while off < size:
+                kind, = struct.unpack_from("<I", data, off)
+                if kind == 1:
+                    dpos, dsize, _t = struct.unpack_from("<3I", data, off + 4)
+                    name, off = cstr(data, off + 16)
+                    todo.append((dpos, dsize, f"{prefix}{name}/"))
+                elif kind == 0:
+                    rpos, rlen, _t, _id, rtype, nkeys = struct.unpack_from("<6I", data, off + 4)
+                    name, off = cstr(data, off + 28)
+                    _desc, off = cstr(data, off)
+                    off += 4 * nkeys
+                    ext = struct.pack("<I", rtype).rstrip(b"\0")[::-1].decode("latin-1").lower()
+                    full = f"{prefix}{name}" + (f".{ext}" if ext else "")
+                    if rpos + rlen > end:
+                        raise ValueError(f"{full} goes past the end")
+                    out[full.lower()] = (full, rpos, rlen)
+                else:
+                    raise ValueError("a damaged directory")
+    except (struct.error, ValueError, UnicodeDecodeError) as e:
+        raise ValueError(f"a damaged directory ({e})")
+    return out
+
+def zeros(f, pos, n):
+    f.seek(pos)
+    while n:
+        b = f.read(min(n, CHUNK))
+        if b.count(0) != len(b):
+            return False
+        n -= len(b)
+    return True
+
+bad = 0
+for l in lines:
+    p = l.split(" ")
+    if p[0] == "P":
+        name, names = p[1], p[4:]
+        path = os.path.join(here, name)
+        if not os.path.isfile(path):
+            print(f"{name}: not here (skipped)")
+            continue
+        try:
+            with open(path, "rb") as f:
+                ents = entries(f)
+                lack = [n for n in names if n.lower() not in ents]
+                hits = [ents[n.lower()] for n in names if n.lower() in ents]
+                todo = [h for h in hits if not zeros(f, h[1], h[2])]
+        except (OSError, ValueError) as e:
+            print(f"{name}: {e}", file=sys.stderr)
+            bad += 1
+            continue
+        if lack:
+            print(f"{name}: it has no {', '.join(lack)}: not an archive this script knows",
+                  file=sys.stderr)
+            bad += 1
+            continue
+        if not todo:
+            print(f"{name}: prepared")
+            continue
+        part = path + ".part"
+        shutil.copyfile(path, part)
+        with open(part, "r+b") as f:
+            for _n, pos, n in todo:
+                f.seek(pos)
+                while n:
+                    k = min(n, CHUNK)
+                    f.write(bytes(k))
+                    n -= k
+        os.replace(part, path)
+        print(f"{name}: zeroed {', '.join(h[0] for h in todo)}")
+    elif p[0] == "O":
+        live, src = os.path.join(here, p[1]), os.path.join(here, p[2])
+        if os.path.exists(live) or not os.path.isfile(src):
+            continue
+        os.makedirs(os.path.dirname(live), exist_ok=True)
+        shutil.copyfile(src, live + ".part")
+        os.replace(live + ".part", live)
+        print(f"{p[1]}: made from {p[2]}")
+os.makedirs(os.path.join(here, "Save"), exist_ok=True)
+sys.exit(1 if bad else 0)
+PY
+}
+
+# verify: --verify. RETAIL.sha256 lists the retail files, as --prepare
+# leaves them.
+verify() {
+    local sum path got ok=0 miss=0 diff=0
+    if [ ! -f "$HERE/RETAIL.sha256" ]; then
+        echo "$ME: RETAIL.sha256 is not here" >&2
+        return 1
+    fi
+    echo "RETAIL.sha256:"
+    while read -r sum path; do
+        path=${path%$'\r'}
+        path=${path#\*}
+        [ -n "$path" ] || continue
+        if [ ! -f "$HERE/$path" ]; then
+            echo "  MISSING    $path"
+            miss=$((miss + 1))
+            continue
+        fi
+        got=$(sha256sum < "$HERE/$path")
+        if [ "${got%% *}" = "$sum" ]; then
+            echo "  OK         $path"
+            ok=$((ok + 1))
+        else
+            echo "  DIFFERENT  $path"
+            diff=$((diff + 1))
+        fi
+    done < "$HERE/RETAIL.sha256"
+    echo "verify: $ok OK, $miss MISSING, $diff DIFFERENT"
+    if [ $((miss + diff)) -ne 0 ]; then
+        echo "Some retail files are not correct. docs/INSTALL.md (\"Manual install\") tells what to do." >&2
+        return 1
+    fi
+    echo "verify: all the retail files are correct."
+}
+
+case $MODE in
+prepare) prepare; exit ;;
+verify)  verify; exit ;;
+esac
+
 # This directory: the release unpacked, and nothing else? SHA256SUMS (the
-# archive's last file) lists every file the archive holds and every file
-# this script writes. Each of the archive's must be here as it was shipped,
-# and nothing may be here that is neither, nor what the game writes as it
-# runs (saves, profiles, settings, logs, screenshots, the launcher's command
-# file, mods) nor a disc image or the update -- which is what copying the
-# release over another installation, or over an older release, leaves.
+# archive's last file) lists every file the archive holds. Each must be
+# here as it was shipped, and nothing may be here that is neither that nor
+# a file this script writes (the list's F lines), nor what the game writes
+# as it runs (saves, profiles, settings, logs, screenshots, the launcher's
+# command file, mods) nor a disc image or the update -- which is what
+# copying the release over another installation, or over an older release,
+# leaves.
 check_dir() {
     local sums="$HERE/SHA256SUMS" sha rel tag n=0
     local -A SUM WRITE
@@ -113,7 +309,7 @@ declare -A SIZE SHA NAME RAW HAVE
 SETS=()
 while read -r tag id size sha name; do
     case "$tag" in
-    D|U) SIZE[$id]=$size; SHA[$id]=$sha; NAME[$id]=$name ;;
+    D)   SIZE[$id]=$size; SHA[$id]=$sha; NAME[$id]=$name ;;
     R)   RAW[$id]=$size ;;
     S)   SETS+=("$id $size $sha $name") ;;   # name, then its images
     esac
@@ -207,7 +403,7 @@ CANDIDATES=("$@")
 if [ ${#CANDIDATES[@]} -eq 0 ]; then
     # .iso first: one is used as it is, the others need converting.
     shopt -s nullglob nocaseglob
-    CANDIDATES=("$HERE"/*.iso "$HERE"/../*.iso "$HERE"/*.exe "$HERE"/../*.exe
+    CANDIDATES=("$HERE"/*.iso "$HERE"/../*.iso
                 "$HERE"/*.bin "$HERE"/../*.bin "$HERE"/*.zip "$HERE"/../*.zip)
     shopt -u nullglob nocaseglob
 fi
@@ -251,15 +447,17 @@ if ! complete; then
 fi
 
 # The files: python3 reads the list and the images, writes each file beside
-# its place, checks it and moves it there.
+# its place, checks it and moves it there. An archive that --prepare
+# prepared already (P: its SHA-256 then) is in place too.
 ARGS=()
 for id in "${!HAVE[@]}"; do ARGS+=("$id=${HAVE[$id]}"); done
 python3 - "$SELF" "$HERE" "${ARGS[@]}" <<'PY'
-import base64, hashlib, os, struct, sys, zlib
+import hashlib, os, struct, sys, zlib
 self_path, here = sys.argv[1], sys.argv[2]
 have = dict(a.split("=", 1) for a in sys.argv[3:])
 text = open(self_path, "rb").read().decode("latin-1")
-lines = text[text.index("\n__NOLF2_INSTALL_DATA__\n") + 24:].splitlines()
+marker = "\n__NOLF2_INSTALL_DATA__\n"
+lines = text[text.index(marker) + len(marker):].splitlines()
 CHUNK = 1 << 20
 
 def fail(msg):
@@ -272,37 +470,9 @@ def sha256(path):
             h.update(b)
     return h.hexdigest()
 
-# The update's payload: the one folder of its Microsoft cabinet, unpacked.
-memory = {}
-for l in lines:
-    p = l.split(" ")
-    if p[0] == "M" and p[2] in have:
-        ident, base, size, sha = p[1], int(p[3]), int(p[4]), p[5]
-        exe = open(have[p[2]], "rb").read()
-        files_off, = struct.unpack_from("<I", exe, base + 16)
-        off, nblocks, kind = struct.unpack_from("<IHH", exe, base + 36)
-        pos, out, window = base + off, bytearray(), b""
-        for _ in range(nblocks):
-            _csum, cb, cu = struct.unpack_from("<IHH", exe, pos)
-            block = exe[pos + 8:pos + 8 + cb]
-            pos += 8 + cb
-            if kind & 15 == 0:
-                piece = block
-            else:            # MSZIP: "CK", deflate with the last 32 KB as history
-                z = zlib.decompressobj(-15, zdict=window) if window else zlib.decompressobj(-15)
-                piece = z.decompress(block[2:]) + z.flush()
-            out += piece
-            window = bytes(piece[-32768:])
-        if len(out) != size or hashlib.sha256(out).hexdigest() != sha:
-            fail(f"{os.path.basename(have[p[2]])}: its cabinet did not unpack right")
-        memory[ident] = bytes(out)
-
 files = {}
 def read_ranges(ranges):
     for ident, off, n in ranges:
-        if ident in memory:
-            yield memory[ident][off:off + n]
-            continue
         f = files.get(ident) or files.setdefault(ident, open(have[ident], "rb"))
         f.seek(off)
         while n:
@@ -354,11 +524,17 @@ for l in lines:
         vid = p[1]
     elif p[0] == "W" and vid not in ways:
         ranges = [(r.split(":")[0], int(r.split(":")[1]), int(r.split(":")[2])) for r in p[2:]]
-        if all(i in have or i in memory for i, _, _ in ranges):
+        if all(i in have for i, _, _ in ranges):
             ways[vid] = (p[1], ranges)
 
 def ok(path, size, sha):
     return os.path.isfile(path) and os.path.getsize(path) == size and sha256(path) == sha
+
+prepared = {}
+for l in lines:
+    p = l.split(" ")
+    if p[0] == "P":
+        prepared[p[1]] = (int(p[2]), p[3])
 
 written = kept = 0
 skip, out = True, None
@@ -366,36 +542,23 @@ for l in lines:
     p = l.split(" ")
     tag = p[0]
     if tag == "F":
-        name, size, sha, flag, vid = p[1], int(p[2]), p[3], p[4], p[5]
+        name, size, sha, vid = p[1], int(p[2]), p[3], p[5]
         dest = os.path.join(here, name)
-        skip = (flag == "once" and os.path.exists(dest)) or ok(dest, size, sha)
+        skip = ok(dest, size, sha) or (name in prepared and ok(dest, *prepared[name]))
         if skip:
             kept += 1
             continue
         print(name, flush=True)
-        if vid != "-" and vid not in ways:
+        if vid not in ways:
             fail(f"{name}: none of the images found has it")
         os.makedirs(os.path.dirname(dest), exist_ok=True)
         part = dest + ".part"
-        # (source "-": a file of ours, only L records)
-        out, src = open(part, "wb"), (Reader(*ways[vid]) if vid != "-" else None)
-    elif skip or tag not in ("C", "Z", "L", "E"):
+        out, src = open(part, "wb"), Reader(*ways[vid])
+    elif skip or tag not in ("C", "E"):
         continue
     elif tag == "C":
         for b in src.take(int(p[1])):
             out.write(b)
-    elif tag == "Z":
-        n = int(p[1])
-        src.take(n)
-        while n:
-            k = min(n, CHUNK)
-            out.write(bytes(k))
-            n -= k
-    elif tag == "L":
-        b = base64.b64decode(p[1])
-        if src:
-            src.take(len(b))
-        out.write(b)
     elif tag == "E":
         out.close()
         if not ok(part, size, sha):
@@ -403,7 +566,15 @@ for l in lines:
             fail(f"{name} came out wrong (a disk error?); the files before it are in place")
         os.replace(part, dest)
         written += 1
-os.makedirs(os.path.join(here, "Save"), exist_ok=True)
-print(f"done: {written} files written, {kept} already in place. Play with ./linux-run.sh")
+print(f"copied: {written} files written, {kept} already in place.")
 PY
+
+# Then the same steps as the manual install: --prepare, then --verify.
+cleanup                       # the converted images: not needed now
+TEMPS=()
+echo "preparing ..."
+prepare
+echo "verifying ..."
+verify
+echo "done. Play with ./linux-run.sh"
 exit 0

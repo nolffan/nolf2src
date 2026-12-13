@@ -3,8 +3,10 @@
 ## list holds no game data: only names, offsets, sizes and SHA-256 values.
 ## build/retailextract.py writes it from the installed retail game (`make
 ## retail-ranges`). A build with the retail game checks it. A build without
-## the retail game (NODISCS=1) and the install scripts of a public archive
-## (build/mkinstall.py) use it in place of the retail game.
+## the retail game (NODISCS=1) uses it in place of the retail game. For the
+## install scripts of a public archive it is only a check: their --prepare
+## finds the entries by name in each archive's own directory, and
+## build/mkinstall.py checks that these are the entries and ranges below.
 ##
 ## PE <path>
 ##   A file of the install that is a PE image (the build does not copy it

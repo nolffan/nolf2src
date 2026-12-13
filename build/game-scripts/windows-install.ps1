@@ -4,15 +4,22 @@
 # only, as it reads a .ps1 without a byte-order mark as the ANSI code page.
 #
 # What linux-install.sh does: check that the folder is the release unpacked
-# and nothing else (SHA256SUMS), find the two disc images and the 1.3 update
-# (the arguments, or the files in the game folder or the one above it; a
-# redump .bin, .cue or .zip converted to a temporary .iso first), check
-# their sizes and SHA-256, unpack the update's cabinet, then write each file
-# of the list at the end of the .bat from the retail file it names -- read
-# from byte ranges of the images, as they are or as InstallShield 6
-# cabinet data (16-bit length, raw deflate stream; .NET's DeflateStream
-# inflates them) -- by its records: C <length> its bytes, Z <length> zeros,
-# L <base64> ours; check its size and SHA-256, and move it into place.
+# and nothing else (SHA256SUMS), find the two disc images (the arguments,
+# or the files in the game folder or the one above it; a redump .bin, .cue
+# or .zip converted to a temporary .iso first), check their sizes and
+# SHA-256, then write each file of the list at the end of the .bat from the
+# retail file it names -- read from byte ranges of the images, as they are
+# or as InstallShield 6 cabinet data (16-bit length, raw deflate stream;
+# .NET's DeflateStream inflates them) -- by its records (C <length>: its
+# bytes); check its size and SHA-256, and move it into place. Then it does
+# what --prepare and --verify do (the .bat gives the mode in NOLF2_MODE):
+# --prepare writes zeros over the retail game DLLs inside the .rez archives
+# (P <path> <size> <SHA-256> <entry>...: it finds the entries by name in the
+# archive's own directory, thus it works on the archives of any edition)
+# and makes the live settings from the shipped ones (O <live> <shipped>);
+# a prepared file stays as it is. --verify checks each retail file against
+# RETAIL.sha256, and shows it as OK, MISSING or DIFFERENT. Neither needs a
+# disc image.
 param(
     [Parameter(Mandatory = $true)][string]$Self,
     [Parameter(ValueFromRemainingArguments = $true)][string[]]$Images
@@ -54,13 +61,218 @@ $at = $text.IndexOf("`n" + $marker)
 if ($at -lt 0) { Fail 'the file list is missing from the .bat' }
 $lines = $text.Substring($at + 1 + $marker.Length) -split "`r?`n" | Where-Object { $_ -ne '' }
 
+# The mode: the .bat sets NOLF2_MODE from its first argument (--prepare,
+# --verify), so that PowerShell does not read the option as a parameter.
+$mode = $env:NOLF2_MODE
+if (-not $mode) { $mode = 'install' }
+$latin = [Text.Encoding]::GetEncoding(28591)
+
+# A REZ archive's resources, from its own directory: a hashtable of
+# lower-case name -> @(name, offset, size), or a message. The header is 127
+# bytes of text, then the version (1), and the position and the size of
+# the root directory. A directory is a list of entries: a directory (type
+# 1, its position, size and time, its name) or a resource (type 0, its
+# position, size, time, ID, type, number of keys, its name, its comment,
+# its keys). The extension of a resource's name is its type, reversed
+# ("LLD" is .dll).
+function Get-RezEntries($path) {
+    $fs = [IO.File]::OpenRead($path)
+    try {
+        $end = [int64]$fs.Length
+        $br = New-Object IO.BinaryReader($fs)
+        if ($end -lt 139) { return 'not a REZ archive' }
+        $head = $br.ReadBytes(139)
+        if ($latin.GetString($head, 0, 127).IndexOf('RezMgr') -lt 0) { return 'not a REZ archive' }
+        $version = [BitConverter]::ToUInt32($head, 127)
+        if ($version -ne 1) { return "REZ version $version, not 1" }
+        $out = @{}
+        $seen = @{}
+        $todo = New-Object Collections.ArrayList
+        [void]$todo.Add(@([int64][BitConverter]::ToUInt32($head, 131), [int64][BitConverter]::ToUInt32($head, 135), ''))
+        while ($todo.Count -gt 0) {
+            $d = $todo[$todo.Count - 1]
+            $todo.RemoveAt($todo.Count - 1)
+            $pos = $d[0]
+            $size = $d[1]
+            $prefix = $d[2]
+            if ($pos + $size -gt $end -or $seen.ContainsKey("$pos/$size")) { return 'a damaged directory' }
+            $seen["$pos/$size"] = $true
+            $fs.Position = $pos
+            $data = $br.ReadBytes([int]$size)
+            if ($data.Length -ne $size) { return 'a damaged directory' }
+            $off = 0
+            while ($off -lt $size) {
+                if ($off + 4 -gt $size) { return 'a damaged directory' }
+                $kind = [BitConverter]::ToUInt32($data, $off)
+                if ($kind -eq 1) {
+                    if ($off + 16 -gt $size) { return 'a damaged directory' }
+                    $dpos = [int64][BitConverter]::ToUInt32($data, $off + 4)
+                    $dsize = [int64][BitConverter]::ToUInt32($data, $off + 8)
+                    $z = [Array]::IndexOf($data, [byte]0, $off + 16)
+                    if ($z -lt 0) { return 'a damaged directory' }
+                    $name = $latin.GetString($data, $off + 16, $z - $off - 16)
+                    [void]$todo.Add(@($dpos, $dsize, "$prefix$name/"))
+                    $off = $z + 1
+                } elseif ($kind -eq 0) {
+                    if ($off + 28 -gt $size) { return 'a damaged directory' }
+                    $rpos = [int64][BitConverter]::ToUInt32($data, $off + 4)
+                    $rlen = [int64][BitConverter]::ToUInt32($data, $off + 8)
+                    $nkeys = [int64][BitConverter]::ToUInt32($data, $off + 24)
+                    $ext = ''
+                    for ($i = 3; $i -ge 0; $i--) {
+                        $b = $data[$off + 20 + $i]
+                        if ($b -ne 0 -or $ext) { $ext += [char]$b }
+                    }
+                    $z = [Array]::IndexOf($data, [byte]0, $off + 28)
+                    if ($z -lt 0) { return 'a damaged directory' }
+                    $name = $latin.GetString($data, $off + 28, $z - $off - 28)
+                    $z = [Array]::IndexOf($data, [byte]0, $z + 1)      # the comment
+                    if ($z -lt 0) { return 'a damaged directory' }
+                    $off = $z + 1 + 4 * $nkeys
+                    $full = "$prefix$name"
+                    if ($ext) { $full += '.' + $ext.ToLowerInvariant() }
+                    if ($rpos + $rlen -gt $end) { return "$full goes past the end" }
+                    $out[$full.ToLowerInvariant()] = @($full, $rpos, $rlen)
+                } else {
+                    return 'a damaged directory'
+                }
+            }
+        }
+        return $out
+    } finally {
+        $fs.Close()
+    }
+}
+
+# Are the $n bytes at $pos of the file all zeros?
+function Test-Zeros($path, $pos, $n) {
+    $fs = [IO.File]::OpenRead($path)
+    try {
+        $fs.Position = $pos
+        $buf = New-Object byte[] (1MB)
+        while ($n -gt 0) {
+            $got = $fs.Read($buf, 0, [int][Math]::Min([int64]$n, [int64]$buf.Length))
+            if ($got -le 0) { return $true }
+            if ($latin.GetString($buf, 0, $got) -match '[^\x00]') { return $false }
+            $n -= $got
+        }
+        return $true
+    } finally {
+        $fs.Close()
+    }
+}
+
+function Get-GamePath($name) {
+    return Join-Path $here ($name.Replace('/', [IO.Path]::DirectorySeparatorChar))
+}
+
+# --prepare (the list's P and O lines): zeros over the named resources of
+# each archive, in a copy that then replaces it; the live settings from the
+# shipped ones.
+function Invoke-Prepare {
+    $bad = 0
+    foreach ($l in $lines) {
+        $p = $l.Split(' ')
+        if ($p[0] -eq 'P') {
+            $name = $p[1]
+            $names = $p[4..($p.Count - 1)]
+            $path = Get-GamePath $name
+            if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { Write-Host "$name`: not here (skipped)"; continue }
+            $ents = Get-RezEntries $path
+            if ($ents -is [string]) { Write-Host "$name`: $ents" -ForegroundColor Red; $bad++; continue }
+            $lack = @($names | Where-Object { -not $ents.ContainsKey($_.ToLowerInvariant()) })
+            if ($lack.Count) {
+                Write-Host "$name`: it has no $($lack -join ', '): not an archive this script knows" -ForegroundColor Red
+                $bad++
+                continue
+            }
+            $todo = @()
+            foreach ($n in $names) {
+                $e = $ents[$n.ToLowerInvariant()]
+                if (-not (Test-Zeros $path $e[1] $e[2])) { $todo += , $e }
+            }
+            if ($todo.Count -eq 0) { Write-Host "$name`: prepared"; continue }
+            $part = "$path.part"
+            [IO.File]::Copy($path, $part, $true)
+            $fs = [IO.File]::Open($part, [IO.FileMode]::Open, [IO.FileAccess]::ReadWrite)
+            try {
+                $zero = New-Object byte[] (1MB)
+                foreach ($e in $todo) {
+                    $fs.Position = $e[1]
+                    $left = [int64]$e[2]
+                    while ($left -gt 0) {
+                        $k = [int][Math]::Min($left, [int64]$zero.Length)
+                        $fs.Write($zero, 0, $k)
+                        $left -= $k
+                    }
+                }
+            } finally {
+                $fs.Close()
+            }
+            Move-Item -LiteralPath $part -Destination $path -Force
+            Write-Host "$name`: zeroed $(($todo | ForEach-Object { $_[0] }) -join ', ')"
+        } elseif ($p[0] -eq 'O') {
+            $live = Get-GamePath $p[1]
+            $src = Get-GamePath $p[2]
+            if ((Test-Path -LiteralPath $live) -or -not (Test-Path -LiteralPath $src -PathType Leaf)) { continue }
+            $dir = Split-Path -Parent $live
+            if (-not (Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Path $dir | Out-Null }
+            [IO.File]::Copy($src, "$live.part", $true)
+            Move-Item -LiteralPath "$live.part" -Destination $live -Force
+            Write-Host "$($p[1]): made from $($p[2])"
+        }
+    }
+    $save = Join-Path $here 'Save'
+    if (-not (Test-Path -LiteralPath $save)) { New-Item -ItemType Directory -Path $save | Out-Null }
+    return ($bad -eq 0)
+}
+
+# --verify: RETAIL.sha256 lists the retail files, as --prepare leaves them.
+function Invoke-Verify {
+    $ok = 0
+    $miss = 0
+    $diff = 0
+    $list = Join-Path $here 'RETAIL.sha256'
+    if (-not (Test-Path -LiteralPath $list -PathType Leaf)) {
+        Write-Host 'RETAIL.sha256 is not here' -ForegroundColor Red
+        return $false
+    }
+    Write-Host 'RETAIL.sha256:'
+    foreach ($l in [IO.File]::ReadAllLines($list)) {
+        $m = [regex]::Match($l, '^([0-9a-f]{64}) [ *](.+?)\r?$')
+        if (-not $m.Success) { continue }
+        $rel = $m.Groups[2].Value
+        $path = Get-GamePath $rel
+        if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+            Write-Host "  MISSING    $rel" -ForegroundColor Red
+            $miss++
+        } elseif ((Get-Sha256 $path) -ne $m.Groups[1].Value) {
+            Write-Host "  DIFFERENT  $rel" -ForegroundColor Red
+            $diff++
+        } else {
+            Write-Host "  OK         $rel"
+            $ok++
+        }
+    }
+    Write-Host "verify: $ok OK, $miss MISSING, $diff DIFFERENT"
+    if ($miss + $diff) {
+        Write-Host 'Some retail files are not correct. docs\INSTALL.md ("Manual install") tells what to do.' -ForegroundColor Red
+        return $false
+    }
+    Write-Host 'verify: all the retail files are correct.' -ForegroundColor Green
+    return $true
+}
+
+if ($mode -eq 'prepare') { if (Invoke-Prepare) { exit 0 } else { exit 1 } }
+if ($mode -eq 'verify') { if (Invoke-Verify) { exit 0 } else { exit 1 } }
+
 # This folder: the release unpacked, and nothing else? (linux-install.sh's
-# check_dir.) SHA256SUMS lists every file the archive holds and every file
-# this script writes. Each of the archive's must be here as it was shipped,
-# and nothing may be here that is neither, nor what the game writes as it
-# runs (saves, profiles, settings, logs, screenshots, the launcher's command
-# file, mods) nor a disc image or the update. Names compare without case, as
-# Windows does (a hashtable's keys and -like do).
+# check_dir.) SHA256SUMS lists every file the archive holds. Each must be
+# here as it was shipped, and nothing may be here that is neither that nor
+# a file this script writes (the list's F lines), nor what the game writes
+# as it runs (saves, profiles, settings, logs, screenshots, the launcher's
+# command file, mods) nor a disc image or the update. Names compare without
+# case, as Windows does (a hashtable's keys and -like do).
 $sumsPath = Join-Path $here 'SHA256SUMS'
 if (-not (Test-Path -LiteralPath $sumsPath -PathType Leaf)) {
     Fail 'SHA256SUMS is missing: run windows-install.bat in the folder the release unpacked to'
@@ -111,13 +323,13 @@ if ($bad.Count -or $extra.Count) {
     exit 1
 }
 
-# The images (D: a disc's .iso, U: the update), their redump .bin sizes (R)
-# and the sets the game installs from (S <name> <id>...).
+# The images (D: a disc's .iso), their redump .bin sizes (R) and the sets
+# the game installs from (S <name> <id>...).
 $imgs = @{}
 $sets = @()
 foreach ($l in $lines) {
     $p = $l.Split(' ')
-    if ($p[0] -eq 'D' -or $p[0] -eq 'U') {
+    if ($p[0] -eq 'D') {
         $imgs[$p[1]] = @{ Size = [int64]$p[2]; Sha = $p[3]; Name = $l.Split(' ', 5)[4]; Raw = [int64]-1; Path = $null }
     } elseif ($p[0] -eq 'R') {
         $imgs[$p[1]].Raw = [int64]$p[2]
@@ -207,7 +419,7 @@ if (-not $Images -or $Images.Count -eq 0) {
     # .iso first: one is used as it is, the others need converting.
     $Images = @()
     $up = Split-Path -Parent $here
-    foreach ($pat in '*.iso', '*.exe', '*.bin', '*.zip') {
+    foreach ($pat in '*.iso', '*.bin', '*.zip') {
         foreach ($dir in @($here, $up)) {
             if ($dir) { $Images += @(Get-ChildItem -LiteralPath $dir -Filter $pat -File | ForEach-Object { $_.FullName }) }
         }
@@ -259,12 +471,10 @@ if (-not (Test-Complete)) {
     Fail 'drop both disc images on windows-install.bat, or put them in this folder'
 }
 
-# Raw deflate data, inflated: $pre (a stored block holding a dictionary,
-# or $null) and then $count bytes of $buf from $off, into $dst from $at.
-# Returns how many bytes it wrote.
-function Expand-Deflate($pre, $buf, $off, $count, $dst, $at) {
+# Raw deflate data, inflated: $count bytes of $buf from $off, into $dst
+# from $at. Returns how many bytes it wrote.
+function Expand-Deflate($buf, $off, $count, $dst, $at) {
     $ms = New-Object IO.MemoryStream
-    if ($pre) { $ms.Write($pre, 0, $pre.Length) }
     $ms.Write($buf, $off, $count)
     $ms.Position = 0
     $z = New-Object IO.Compression.DeflateStream($ms, [IO.Compression.CompressionMode]::Decompress)
@@ -276,53 +486,6 @@ function Expand-Deflate($pre, $buf, $off, $count, $dst, $at) {
     }
     $z.Close()
     return $total
-}
-
-# The update's payload (M <id> <of> <offset> <size> <sha>): the one folder of
-# the Microsoft cabinet in it, unpacked. MSZIP blocks are "CK" and a deflate
-# stream whose history is the previous block's last 32 KB: DeflateStream
-# takes no dictionary, so each gets it as a stored block first, and that
-# much of the output is dropped.
-$memory = @{}
-foreach ($l in $lines) {
-    $p = $l.Split(' ')
-    if ($p[0] -ne 'M' -or -not $imgs[$p[2]].Path) { continue }
-    $exe = [IO.File]::ReadAllBytes($imgs[$p[2]].Path)
-    $base = [int]$p[3]
-    $size = [int]$p[4]
-    $off = [BitConverter]::ToInt32($exe, $base + 36)
-    $nblocks = [int][BitConverter]::ToUInt16($exe, $base + 40)
-    $kind = [int][BitConverter]::ToUInt16($exe, $base + 42) -band 15
-    $payload = New-Object byte[] ($size + 65536)
-    $tmp = New-Object byte[] (32768 + 65536)
-    $len = 0
-    $pos = $base + $off
-    for ($b = 0; $b -lt $nblocks; $b++) {
-        $cb = [int][BitConverter]::ToUInt16($exe, $pos + 4)
-        $cu = [int][BitConverter]::ToUInt16($exe, $pos + 6)
-        if ($kind -eq 0) {
-            [Array]::Copy($exe, $pos + 8, $payload, $len, $cb)
-            $n = $cb
-        } else {
-            $w = [Math]::Min($len, 32768)
-            $pre = $null
-            if ($w -gt 0) {
-                $pre = New-Object byte[] (5 + $w)
-                $pre[1] = $w -band 255; $pre[2] = $w -shr 8
-                $pre[3] = (-bnot $w) -band 255; $pre[4] = ((-bnot $w) -shr 8) -band 255
-                [Array]::Copy($payload, $len - $w, $pre, 5, $w)
-            }
-            $n = (Expand-Deflate $pre $exe ($pos + 10) ($cb - 2) $tmp 0) - $w
-            [Array]::Copy($tmp, $w, $payload, $len, $n)
-        }
-        if ($n -ne $cu) { Fail "$(Split-Path -Leaf $imgs[$p[2]].Path): its cabinet did not unpack right" }
-        $len += $n
-        $pos += 8 + $cb
-    }
-    $sha = [Security.Cryptography.SHA256]::Create()
-    $sum = ([BitConverter]::ToString($sha.ComputeHash($payload, 0, $len)) -replace '-', '').ToLowerInvariant()
-    if ($len -ne $size -or $sum -ne $p[5]) { Fail "$(Split-Path -Leaf $imgs[$p[2]].Path): its cabinet did not unpack right" }
-    $memory[$p[1]] = New-Object IO.MemoryStream (, $payload)
 }
 
 # Each retail file (V <n> ...): the first way (W copy|is <id>:<offset>:<length>...)
@@ -337,7 +500,7 @@ foreach ($l in $lines) {
     $ok = $true
     foreach ($r in $p[2..($p.Count - 1)]) {
         $q = $r.Split(':')
-        if (-not ($memory.ContainsKey($q[0]) -or ($imgs.ContainsKey($q[0]) -and $imgs[$q[0]].Path))) { $ok = $false }
+        if (-not ($imgs.ContainsKey($q[0]) -and $imgs[$q[0]].Path)) { $ok = $false }
         $ranges += , @($q[0], [int64]$q[1], [int64]$q[2])
     }
     if ($ok) { $ways[$vid] = @{ Kind = $p[1]; Ranges = $ranges } }
@@ -345,7 +508,6 @@ foreach ($l in $lines) {
 
 $streams = @{}
 foreach ($id in $imgs.Keys) { if ($imgs[$id].Path) { $streams[$id] = [IO.File]::OpenRead($imgs[$id].Path) } }
-foreach ($id in $memory.Keys) { $streams[$id] = $memory[$id] }
 
 # A retail file being read, in order: its ranges, and (is) the chunk
 # inflated last and how much of it is left.
@@ -386,7 +548,7 @@ function Read-File($r, $count, $dst) {
             Read-Ranges $r $raw 0 2
             $n = [int][BitConverter]::ToUInt16($raw, 0)
             Read-Ranges $r $raw 0 $n
-            $r.Have = Expand-Deflate $null $raw 0 $n $r.Chunk 0
+            $r.Have = Expand-Deflate $raw 0 $n $r.Chunk 0
             $r.At = 0
         }
         $n = [int][Math]::Min([int64]$count, [int64]($r.Have - $r.At))
@@ -402,7 +564,11 @@ function Test-Done($path, $size, $sha) {
     return (Get-Sha256 $path) -eq $sha
 }
 
-$zero = New-Object byte[] (1MB)
+$prepared = @{}
+foreach ($l in $lines) {
+    $p = $l.Split(' ')
+    if ($p[0] -eq 'P') { $prepared[$p[1]] = @([int64]$p[2], $p[3]) }
+}
 $out = $null
 $written = 0
 $kept = 0
@@ -412,41 +578,25 @@ try {
         switch ($p[0]) {
             'F' {
                 $name = $p[1]
-                $dest = Join-Path $here ($name.Replace('/', [IO.Path]::DirectorySeparatorChar))
+                $dest = Get-GamePath $name
                 $size = [int64]$p[2]
                 $sha = $p[3]
                 $part = "$dest.part"
-                $skip = (($p[4] -eq 'once') -and (Test-Path -LiteralPath $dest)) -or (Test-Done $dest $size $sha)
+                # an archive that --prepare prepared already (P) is in place too
+                $skip = (Test-Done $dest $size $sha) -or ($prepared.ContainsKey($name) -and
+                         (Test-Done $dest $prepared[$name][0] $prepared[$name][1]))
                 if ($skip) { $kept++ } else {
                     Write-Host $name
-                    if ($p[5] -ne '-' -and -not $ways.ContainsKey($p[5])) { Fail "$name`: none of the images found has it" }
+                    if (-not $ways.ContainsKey($p[5])) { Fail "$name`: none of the images found has it" }
                     $dir = Split-Path -Parent $dest
                     if (-not (Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Path $dir | Out-Null }
                     $out = [IO.File]::Create($part)
-                    # (source '-': a file of ours, only L records)
-                    $src = $null
-                    if ($p[5] -ne '-') { $src = New-Reader $ways[$p[5]] }
+                    $src = New-Reader $ways[$p[5]]
                 }
             }
             'C' {
                 if ($skip) { continue }
                 Read-File $src ([int64]$p[1]) $out
-            }
-            'Z' {
-                if ($skip) { continue }
-                Read-File $src ([int64]$p[1]) $null
-                $left = [int64]$p[1]
-                while ($left -gt 0) {
-                    $n = [int][Math]::Min($left, [int64]$zero.Length)
-                    $out.Write($zero, 0, $n)
-                    $left -= $n
-                }
-            }
-            'L' {
-                if ($skip) { continue }
-                $b = [Convert]::FromBase64String($p[1])
-                if ($src) { Read-File $src $b.Length $null }
-                $out.Write($b, 0, $b.Length)
             }
             'E' {
                 if ($skip) { continue }
@@ -466,8 +616,13 @@ try {
     foreach ($s in $streams.Values) { $s.Close() }
     Remove-Temps                    # once nothing has them open
 }
-$save = Join-Path $here 'Save'
-if (-not (Test-Path -LiteralPath $save)) { New-Item -ItemType Directory -Path $save | Out-Null }
+Write-Host ''
+Write-Host "copied: $written files written, $kept already in place."
+# Then the same steps as the manual install: --prepare, then --verify.
+Write-Host 'preparing ...'
+if (-not (Invoke-Prepare)) { Fail 'could not prepare the archives' }
+Write-Host 'verifying ...'
+if (-not (Invoke-Verify)) { Fail 'the retail files are not correct' }
 
 # The registry, in the legacy build only (the modern build's launcher plays
 # from its own folder with no registry at all: docs/MODERN.md M-L6; its
@@ -541,7 +696,7 @@ if (-not $modern) {
 }
 
 Write-Host ''
-Write-Host "done: $written files written, $kept already in place. Start the game with NOLF2.exe" -ForegroundColor Green
+Write-Host 'done. Start the game with NOLF2.exe' -ForegroundColor Green
 if ($modern) {
     # (nothing to register)
 } elseif ($machine) {

@@ -34,15 +34,18 @@ Sierra's free English 1.3 update and its two free multiplayer map packs
 (`nolf2src.rez`, `MapPack001.rez`, `MapPack002.rez`, and the update's
 shipped settings and default profile; `assets/README.md`), and our
 binaries, complete: `Lithtech.exe` has the retail game's icon, as the
-retail one does. Each archive has two installer scripts that copy the rest
-of the game's data from your own disc images, and check every file they
-write.
+retail one does. Each archive has an installer for each platform
+(`linux-install.sh`, `windows-install.bat`, `mac-install.command`). The
+installer copies the rest of the game's data from your own disc images,
+and checks every file that it writes. It reads the images. It does not run
+a program from them. If you do not have the images that the installer
+expects, you can copy the files from an installed game (see
+[Manual install](#manual-install)).
 
 **Each release is the whole game, not a patch.** For a first installation,
 unpack it into a new, empty directory, then run the installer. The installer
 checks this first and stops if the directory holds a file that the release
-does not have: it lists every file of the release, and every file the
-installer writes, in `SHA256SUMS`.
+does not have (`SHA256SUMS` lists each file of the release).
 
 **To upgrade, unpack the new release over your installed game.** Use the
 same build (legacy or modern) as the installed game. Each archive holds one
@@ -55,14 +58,12 @@ tar xzf nolf2src-v0.1.0-alpha.tar.gz --strip-components=1 -C /path/to/installed/
 
 On Windows, unpack the archive, then copy the files in its directory into
 the folder of the installed game, and replace the files that are there. Do
-not run the installer again: the release replaces all of our files, and the
-files from your discs stay. Your saved games (`Save`), your profiles
-(`Profiles`) and your settings (`autoexec.cfg`) stay too: the release does
-not hold them. Then use `sha256sum -c SHA256SUMS` to check the directory.
-
-Once the game is installed, `sha256sum -c SHA256SUMS` in its directory checks
-every file of it (all but your settings, `autoexec.cfg` and
-`Profiles/Default.prf`, which the game rewrites).
+not run the installer with your disc images again: the release replaces
+all of our files, and the files from your discs stay. Your saved games
+(`Save`), your profiles (`Profiles`) and your settings (`autoexec.cfg`)
+stay too: the release does not hold them. Then run the installer with
+`--verify` (for example `./linux-install.sh --verify`) to check the files
+from your discs (see [Checking the installation](#checking-the-installation)).
 
 ## What you need
 
@@ -85,6 +86,8 @@ every file of it (all but your settings, `autoexec.cfg` and
 - **On Linux:** Wine with 32-bit support, or Proton (Steam), and `python3`.
 - **On Windows:** nothing else. The installer uses the PowerShell that
   Windows 10 and 11 have, and the game is a 32-bit Windows program.
+- **On a Mac:** CrossOver (or a different Wine) to play. The installer uses
+  the Perl that macOS has.
 
 ## Linux
 
@@ -106,9 +109,10 @@ every file of it (all but your settings, `autoexec.cfg` and
    ```
 
    With no arguments it looks for them in the game directory and the
-   directory above it. You can run it again safely: files already in place
-   are checked and kept, and your saves, profiles, settings, logs and
-   screenshots are left alone.
+   directory above it. It copies the files, then it does `--prepare` and
+   `--verify` (see [Manual install](#manual-install)). You can run it
+   again safely: files already in place are checked and kept, and your
+   saves, profiles, settings, logs and screenshots are left alone.
 
 3. Play:
 
@@ -199,6 +203,169 @@ wrong, please report it.
   +ScreenHeight 1440`. The launcher, `NOLF2Launcher.exe`, does this for you (it
   writes its command line to `launchcmds.txt`).
 
+## Mac (CrossOver)
+
+The game is a Windows program. On a Mac, it runs in CrossOver (or in a
+different Wine). You install its data in macOS, with
+`mac-install.command`.
+
+1. Unpack the archive into a folder of its own: double-click it in
+   Finder.
+2. Put the two disc images into the game folder. Then double-click
+   `mac-install.command`. It runs in a Terminal window, and it tells you
+   when it is done.
+
+   macOS can refuse to open the script, because you downloaded it and it
+   is not signed. If this occurs, allow it in System Settings > Privacy &
+   Security ("Open Anyway"). Or run it in Terminal. In Terminal, it can
+   also take the images from a different folder:
+
+   ```sh
+   cd ~/Downloads/nolf2src-v0.1.0-alpha    # the game folder
+   ./mac-install.command /path/to/disc1.zip /path/to/disc2.zip
+   ```
+
+3. In CrossOver, make a new bottle (Windows 10). Use Run Command in the
+   bottle, go to the game folder, and run `NOLF2.exe`. "Save command as a
+   launcher" keeps the command for the next time. The modern build starts
+   the game immediately. To open the launcher, run `NOLF2Launcher.exe` in
+   the same bottle.
+
+The legacy build's launcher, `NOLF2.exe`, is the original one. It looks
+for the game in the registry, and the bottle does not have these values.
+In the legacy build, run `Lithtech.exe` with the archives in the bottle, as
+[Troubleshooting on Windows](#troubleshooting-on-windows) shows.
+
+We did not test the game in CrossOver yet. Please report how it works.
+
+## Manual install
+
+Use the manual install if you cannot use the installer with disc images.
+For example:
+
+- You have a different edition of the game (not the European or the USA
+  discs above).
+- You have the game installed already, from discs or from a different
+  source, but you do not have the disc images.
+- You have a different dump of the discs, which the installer does not
+  identify.
+
+In the manual install, you copy the retail files from an installed game
+into the game directory yourself. Then the installer prepares them
+(`--prepare`) and checks them (`--verify`). The result is the same as the
+result of the installer with disc images.
+
+1. Unpack the archive into a new, empty directory, as for the usual
+   installation.
+2. Copy each file of the tables below from your installed game into the
+   game directory. The first column gives the path in the directory of the
+   installed game. The second column gives the path in the game directory.
+   Copy the files. Do not use links: `--prepare` changes two archives.
+   The files are the same in version 1.0 and in version 1.3 of the game
+   (the 1.3 update does not change them).
+3. Prepare the files. This writes zeros over the retail game DLLs inside
+   `GAMEDLL.REZ` (the game uses the DLLs built from source) and over the
+   one Windows program file inside `GAME2.REZ`, and it makes `autoexec.cfg` and `Profiles/Default.prf` from
+   the shipped settings (`autoexec.cfg.retail` and `Default.prf.retail`,
+   which are in the archive). It finds the DLLs by name in the directory
+   of each archive. A file that is prepared already does not change. Thus,
+   you can do this step again.
+
+   ```sh
+   ./linux-install.sh --prepare          # Linux
+   ./mac-install.command --prepare       # Mac, in Terminal
+   windows-install.bat --prepare         # Windows, in a command prompt
+   ```
+
+4. Check the files:
+
+   ```sh
+   ./linux-install.sh --verify           # Linux
+   ./mac-install.command --verify        # Mac, in Terminal
+   windows-install.bat --verify          # Windows, in a command prompt
+   ```
+
+   `--verify` shows each file as `OK`, `MISSING` or `DIFFERENT`, and then
+   a summary. If each file is `OK`, the installation is complete. Play as
+   in the sections above.
+
+If `--verify` shows `MISSING`, copy that file (step 2), and do steps 3 and
+4 again. If `--verify` shows `DIFFERENT` after `--prepare`, the file is
+not the file that this release expects. Your edition is not supported
+(for example, a translated edition). Use the installer with the redump
+images ([What you need](#what-you-need)).
+
+`--prepare` does not write the registry. In the legacy build on Windows,
+the launcher looks for the game in the registry (see [Windows](#windows)):
+start the game with `Lithtech.exe`, as
+[Troubleshooting on Windows](#troubleshooting-on-windows) shows.
+
+The files of the game, from the directory of the installed game:
+
+<!-- retail-files game -->
+| Retail file (in the installed game) | Copy it to | Note |
+|---|---|---|
+| `Engine.REZ` | `Engine.REZ` |  |
+| `GAME.REZ` | `GAME.REZ` |  |
+| `GAME2.REZ` | `GAME2.REZ` | `--prepare` zeroes `TEX/INDIA/SURFREYES.dlm` |
+| `GAMEDLL.REZ` | `GAMEDLL.REZ` | `--prepare` zeroes `CLIENTFX.fxd`, `CRES.dll`, `CSHELL.dll`, `SRES.dll`, `OBJECT.lto` |
+| `Movies/foxlogo.bik` | `Movies/foxlogo.bik` |  |
+| `Movies/lithlogo.bik` | `Movies/lithlogo.bik` |  |
+| `Movies/ltlogo.bik` | `Movies/ltlogo.bik` |  |
+| `Movies/sierralogo.bik` | `Movies/sierralogo.bik` |  |
+| `SOUND.REZ` | `SOUND.REZ` |  |
+<!-- end retail-files game -->
+
+The Microsoft runtime, from the same directory:
+
+<!-- retail-files runtime -->
+| Retail file (in the installed game) | Copy it to | Note |
+|---|---|---|
+| `MFC42.DLL` | `MFC42.DLL` |  |
+| `MFC42U.DLL` | `MFC42U.DLL` |  |
+| `MSVCP60.DLL` | `MSVCP60.DLL` |  |
+| `Msvcrt.dll` | `Msvcrt.dll` |  |
+<!-- end retail-files runtime -->
+
+The installer of a legacy archive also needs RAD's Bink (the modern build
+has its own movie player):
+
+<!-- retail-files legacy -->
+| Retail file (in the installed game) | Copy it to | Note |
+|---|---|---|
+| `binkw32.dll` | `binkw32.dll` |  |
+<!-- end retail-files legacy -->
+
+`build/mkinstall.py` makes these tables from the same data as
+`RETAIL.sha256`. Each build of the public archive compares them with this
+file, and stops if they are different. To write them again, do
+`python3 build/mkinstall.py <game directory> <output directory>
+--write-doc`.
+
+## Checking the installation
+
+In the game directory, run the installer with `--verify` (see
+[Manual install](#manual-install), step 4). It checks each retail file
+against `RETAIL.sha256`.
+
+You can also do the check with the usual tools. These files have the
+standard `sha256sum` format:
+
+```sh
+sha256sum -c SHA256SUMS                  # our files: the files of the archive
+sha256sum -c RETAIL.sha256               # the files from your discs
+```
+
+On a Mac, use `shasum -a 256 -c` in place of `sha256sum -c`.
+
+- `SHA256SUMS` lists each file of the archive (our files). It passes
+  immediately after you unpack the archive.
+- `RETAIL.sha256` lists the files from your discs, after `--prepare`.
+- The lists do not include the settings that the game writes again
+  (`autoexec.cfg` and the profiles in `Profiles/`). The European and the
+  USA discs give the same files. Thus, the lists are correct for each
+  edition.
+
 ## First start
 
 - **Screen.** The modern build starts the first time in a window, the
@@ -255,6 +422,7 @@ typed in the chat line (`T`) during play, e.g. `god`.
 | `launchcmds.txt` | The command line the launcher last started the game with. |
 | `nolf2srv.log`, `BanList.txt` | The dedicated server's log (below), and the players banned from a server, written when one stops. |
 | `SHA256SUMS` | The checksum of every file of the release (`sha256sum -c SHA256SUMS`). |
+| `RETAIL.sha256` | The checksum of every file from your discs, after `--prepare` (`--verify`, or `sha256sum -c RETAIL.sha256`). |
 
 ## Multiplayer
 

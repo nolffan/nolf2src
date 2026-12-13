@@ -13,14 +13,20 @@
 #   out/<name>-public.tar.gz    the same without anything that came from the
 #                               retail game (MANIFEST.txt's `data` and
 #                               `THIRD-PARTY` files), which its
-#                               linux-install.sh / windows-install.bat copy
-#                               out of the player's own disc images
+#                               linux-install.sh, windows-install.bat and
+#                               mac-install.command copy out of the
+#                               player's own disc images
 #                               (build/mkinstall.py, from the lists in build/
 #                               only: no disc image is needed here): the one
 #                               to give to other people. Its SHA256SUMS lists
-#                               every file of the archive and every file the
-#                               scripts write; they refuse a directory that
-#                               is not the archive unpacked.
+#                               every file of the archive (our files only),
+#                               thus `sha256sum -c SHA256SUMS` passes right
+#                               after unpacking; the scripts refuse a
+#                               directory that is not the archive unpacked.
+#                               Its RETAIL.sha256 lists the retail files
+#                               the player provides, as --prepare leaves
+#                               them. The scripts' --verify, or `sha256sum
+#                               -c RETAIL.sha256`, checks them.
 #
 # NOLF2_ARCHIVES (default "private public") says which to write; with
 # "public" alone (the CI build, .github/workflows/ci.yml) the private one is
@@ -42,8 +48,9 @@
 # launcher and the game write as they run (launchcmds.txt, display.cfg,
 # BanList.txt) nor the per-machine state linux-run.sh creates. The public
 # one has neither autoexec.cfg nor Profiles/Default.prf: its install
-# scripts write them from the shipped copies, only if there are none, so
-# that a newer release unpacked over an installed game keeps the player's.
+# scripts (--prepare) make them from the shipped copies, only if there are
+# none, so that a newer release unpacked over an installed game keeps the
+# player's.
 # nolf2cmds.txt, the engine's command file as the build
 # writes it (build/nolf2cmds.sh), is in the private archive (for
 # ext/tools/playtest.sh) but not the public one: the launcher never reads it
@@ -106,28 +113,24 @@ python3 "$HERE/mkinstall.py" "$OUT" "$PARENT/$STAGE"
 sed "s|^|$DIR/|" "$PARENT/$STAGE/disc-files.txt" > "$PARENT/$STAGE/exclude.txt"
 echo "$DIR/NOT-PLAYABLE.txt" >> "$PARENT/$STAGE/exclude.txt"
 # autoexec.cfg and the default profile are not in it: the install scripts
-# write them, only if there are none (build/mkinstall.py), so that the
-# release unpacked over an installed game keeps the player's
+# (--prepare) make them, only if there are none (build/mkinstall.py), so
+# that the release unpacked over an installed game keeps the player's
 tar -C "$PARENT" -h -cf "$PARENT/$STAGE/public.tar" "${EXCLUDE[@]}" \
     --anchored --no-wildcards --exclude-from="$PARENT/$STAGE/exclude.txt" \
     "${NAMES[@]}" \
-    "$DIR" "$STAGE/linux-install.sh" "$STAGE/windows-install.bat"
-# Last, SHA256SUMS: every file of the archive and every file the install
-# scripts write, but the two they write only once, which the game rewrites
-# (autoexec.cfg and Profiles/Default.prf). The scripts check the directory
-# against it before they install, and `sha256sum -c SHA256SUMS` checks an
-# install.
-python3 - "$PARENT/$STAGE/public.tar" "$PARENT/$STAGE/disc-sums.txt" \
-    > "$PARENT/$STAGE/SHA256SUMS" <<'PY'
+    "$DIR" "$STAGE/linux-install.sh" "$STAGE/windows-install.bat" \
+    "$STAGE/mac-install.command" "$STAGE/RETAIL.sha256"
+# Last, SHA256SUMS: every file of the archive (our files: none from the
+# discs). The scripts check the directory against it before they install,
+# and `sha256sum -c SHA256SUMS` in the unpacked directory checks them.
+python3 - "$PARENT/$STAGE/public.tar" > "$PARENT/$STAGE/SHA256SUMS" <<'PY'
 import hashlib, sys, tarfile
 lines = []
 with tarfile.open(sys.argv[1]) as t:
     for m in t:
         rel = m.name.split("/", 1)[1] if "/" in m.name else ""
-        # the two the game rewrites, when the archive carries them
-        if m.isfile() and rel and rel not in ("autoexec.cfg", "Profiles/Default.prf"):
+        if m.isfile() and rel:
             lines.append(f"{hashlib.sha256(t.extractfile(m).read()).hexdigest()}  {rel}")
-lines += open(sys.argv[2]).read().splitlines()
 names = [l[66:] for l in lines]
 if len(set(n.lower() for n in names)) != len(names):
     sys.exit("package.sh: a file twice in SHA256SUMS")

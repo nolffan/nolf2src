@@ -84,8 +84,9 @@ assets/art/ is what the retail game gives. So our Lithtech.exe has the
 retail icon in every build, with or without the discs.
 
 `ranges` writes (or checks) build/retail-ranges.txt: metadata of the
-retail game, which a build without it (NODISCS=1) and the public archive's
-install scripts (build/mkinstall.py) use in place of it. It holds no game
+retail game, which a build without it (NODISCS=1) uses in place of it, and
+which build/mkinstall.py checks the archives' own directories against (the
+public archive's install scripts find the entries by name). It holds no game
 data: the PE files of the install, and the retail game DLLs inside the
 archives with each archive's SHA-256 after they are zeroed. `resources`
 checks its list of PE files.
@@ -533,8 +534,10 @@ RANGES_HEAD = """\
 ## list holds no game data: only names, offsets, sizes and SHA-256 values.
 ## build/retailextract.py writes it from the installed retail game (`make
 ## retail-ranges`). A build with the retail game checks it. A build without
-## the retail game (NODISCS=1) and the install scripts of a public archive
-## (build/mkinstall.py) use it in place of the retail game.
+## the retail game (NODISCS=1) uses it in place of the retail game. For the
+## install scripts of a public archive it is only a check: their --prepare
+## finds the entries by name in each archive's own directory, and
+## build/mkinstall.py checks that these are the entries and ranges below.
 ##
 ## PE <path>
 ##   A file of the install that is a PE image (the build does not copy it

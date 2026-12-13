@@ -90,6 +90,9 @@ source "$REPO/build/tree.sh"
 nolf2src_tree_layout "$TREE" || exit 1
 # the 1.3 update's data, which lithrez packs (step 1b)
 [ -L "$TREE/assets" ] || ln -s ../../assets "$TREE/assets"
+# docs/INSTALL.md, whose tables of retail files build/mkinstall.py checks
+# (step package)
+[ -L "$TREE/docs" ] || ln -s ../../docs "$TREE/docs"
 
 export NOLF2SRC_CFLAGS="$CFLAGS"
 export NOLF2SRC_LDFLAGS="$LDFLAGS"
