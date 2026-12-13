@@ -184,9 +184,10 @@ Every game directory is packaged twice by `build/package.sh`:
   update's data in `nolf2src.rez` and the map packs; 15 MB more for a debug build, with its
   `.pdb` files): the same without anything that came from the retail
   discs -- every file `MANIFEST.txt` lists as `data` or `THIRD-PARTY` --
-  and with two scripts that install those files from the player's own disc
-  images of *No One Lives Forever 2* (the European or the USA release):
-  `linux-install.sh` and `windows-install.bat` (`build/mkinstall.py`). The
+  and with three scripts that install those files from the player's own
+  disc images of *No One Lives Forever 2* (the European or the USA
+  release): `linux-install.sh`, `windows-install.bat` and
+  `mac-install.command` (`build/mkinstall.py`). The
   data of Sierra's free English 1.3 update is in the archive itself
   (`asset` in `MANIFEST.txt`: `nolf2src.rez` and the shipped settings and
   default profile, `autoexec.cfg.retail` and `Default.prf.retail`, from
@@ -194,13 +195,15 @@ Every game directory is packaged twice by `build/package.sh`:
   `MapPack002.rez`), so the player needs only the discs. The scripts check
   every file they write against its SHA-256, so the result is the private
   archive's directory, byte for byte. Its last file, `SHA256SUMS`, lists
-  every file of the archive and every file the scripts write (but
-  `autoexec.cfg` and `Profiles/Default.prf`, which they write only once and
-  the game rewrites); the scripts check the directory against it first and
-  stop if a file of the archive is missing or changed, or a file is there
-  that is neither the archive's nor one they or the game write (a release
-  unpacked over another installation, before its first install). The
-  one to give to other people.
+  every file of the archive (our files only): `sha256sum -c SHA256SUMS`
+  passes immediately after unpacking. The scripts check the directory
+  against it first and stop if a file of the archive is missing or
+  changed, or a file is there that is neither the archive's nor one they or
+  the game write (a release unpacked over another installation, before its
+  first install). `RETAIL.sha256` lists the retail files that the scripts
+  write, as `--prepare` leaves them (but `autoexec.cfg` and
+  `Profiles/Default.prf`, which the game rewrites). The one to give to
+  other people.
 
 `nolf2cmds.txt`, the engine's command file as the build writes it (the rez
 stack, `custom/` last), is in the game directory and the private archive,
@@ -219,27 +222,51 @@ InstallShield's compressed chunks (each a 16-bit length and a raw deflate
 stream; a file split across two cabinets has a range on each disc), one
 way per release (the cabinets lie at other offsets on the USA discs);
 `build/retail-ranges.txt` gives the retail game DLLs that the build zeroes
-inside the archives. A game directory built with the retail game is
-checked against them: each file that the scripts write must be in it as
-they write it. A script then needs no InstallShield or ISO 9660 code, only
-an inflater: it recognises each image by its size and SHA-256, and writes
-each of our files from its retail file, with the retail game DLLs inside
-the archives as zeros. On Linux `python3`'s zlib inflates (bash and
-coreutils do the rest); on Windows, PowerShell 5.1's .NET `DeflateStream`
-(an MSZIP block's 32 KB of history goes in front of it as a stored deflate
-block, as it takes no dictionary). An image is a plain `.iso`, a raw `.bin`
-(or its `.cue`) or a `.zip` of one, converted to a temporary `.iso` first.
+inside the archives. A script then needs no InstallShield or ISO 9660 code,
+only an inflater: it recognises each image by its size and SHA-256, and
+copies each retail file out of the images as it is. On Linux `python3`'s
+zlib inflates (bash and coreutils do the rest); on Windows, PowerShell
+5.1's .NET `DeflateStream`; on a Mac, the system Perl's
+`Compress::Raw::Zlib`. An image is a plain `.iso`, a raw `.bin` (or its
+`.cue`) or a `.zip` of one, converted to a temporary `.iso` first.
 Redump has two dumps of the USA disc 2; the other, `(Alt)`, has the
 cabinet at the same offset, and is recorded by its size and SHA-256
 (`us2alt` in `build/retail-files.txt`).
 
-The scripts also write `autoexec.cfg` and `Profiles/Default.prf`, the 1.3
+Each script has three modes. With no option, it does the full install
+from the images: it copies the retail files, then it does `--prepare` and
+`--verify`. `--prepare` writes zeros over the retail game DLLs inside the
+`.rez` archives (`GAMEDLL.REZ`: `CShell.dll`, `Object.lto`,
+`ClientFx.fxd`, `CRes.dll`, `SRes.dll`; `GAME2.REZ`:
+`TEX/INDIA/SURFREYES.dlm`, a Windows program file). It reads the directory
+of each archive and finds these entries by name, not at fixed offsets.
+Thus, it works on the archives of each edition. It also makes
+`autoexec.cfg` and `Profiles/Default.prf` from the shipped copies, if they
+are not there. A prepared file does not change. `--verify` checks each
+retail file against `RETAIL.sha256`, and shows it as `OK`, `MISSING` or
+`DIFFERENT`. Thus, a player without the redump images can copy the retail
+files from an installed game, then do `--prepare` and `--verify` ("Manual
+install" in `INSTALL.md`). The result is the same, byte for byte.
+
+The fixed ranges of `build/retail-ranges.txt` are only a build-time check
+now. `build/mkinstall.py` reads the directory of each archive in a game
+directory built with the retail game: the entries that `--prepare` finds
+must be at these ranges. It also zeroes the retail archive in
+`out/retail/` by its directory: the result must have the SHA-256 of the
+list. Each file that the scripts write must be in the game directory as
+`--prepare` leaves it. `build/mkinstall.py` also writes the tables of
+retail files in `INSTALL.md` ("Manual install") from the same data as
+`RETAIL.sha256`, and stops if they are different (`--write-doc` writes
+them again).
+
+`--prepare` makes `autoexec.cfg` and `Profiles/Default.prf`, the 1.3
 update's shipped settings and default profile, but only if there are none:
 the archive does not carry them, so that a newer release unpacked over an
 installed game keeps the player's own. Every other file of ours is in the
 archive at its own path, with its SHA-256 in `SHA256SUMS`. So to upgrade,
-the player unpacks the new release over the installed game and does not
-run the installer again (`INSTALL.md`).
+the player unpacks the new release over the installed game, does not run
+the installer with the images again, and runs it with `--verify`
+(`INSTALL.md`).
 
 `NOLF2_ARCHIVES` says which archives to write (default `private public`):
 `make NOLF2_ARCHIVES=public` (or any variant target) writes only the

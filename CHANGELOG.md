@@ -10,6 +10,14 @@ covers each change in detail, under its item number (M-E1, M-G2 and so on).
 
 ## Unreleased
 
+- **The installers have `--prepare` and `--verify`, and there is one for
+  the Mac.** Without disc images, copy the retail files from an installed
+  game, then run the installer with `--prepare` and `--verify`
+  (`docs/INSTALL.md`, "Manual install"). `--prepare` finds the retail game
+  DLLs by name in each archive's directory. `--verify` checks the files
+  from the discs against the new `RETAIL.sha256`. `SHA256SUMS` now lists
+  only the files of the archive. `mac-install.command` needs only the
+  Perl that macOS has.
 - **The game starts with Proton's `PROTON_DXVK_D3D8=1`.** DXVK's Direct3D 8
   refused the game's window and it stopped with the "hardware TnL
   device" message. (M-E74)

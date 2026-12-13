@@ -12,9 +12,13 @@ Supported images (the redump dumps of the discs):
 - Europe: `No One Lives Forever 2 - A Spy in H.A.R.M.'s Way (Europe) (Disc 1)`, redump ID 35959, and `(Disc 2)`, redump ID 35960
 - USA: `No One Lives Forever 2 - A Spy in H.A.R.M.'s Way (USA) (Disc 1)`, redump ID 12883, and for disc 2 either `(Disc 2) (Alt)`, redump ID 12882, or `(Disc 2)`, redump ID 33578
 
+**No disc images?** You can copy the files from an installed game. Then run the installer with `--prepare` and then with `--verify`. [Manual install](https://github.com/{{REPO}}/blob/{{TAG}}/docs/INSTALL.md#manual-install) gives the list of files.
+
+**Checksums.** `SHA256SUMS` lists the files of the archive: `sha256sum -c SHA256SUMS` passes immediately after unpacking. `RETAIL.sha256` lists the files from your discs, after the installation. The installer's `--verify` checks them, or `sha256sum -c RETAIL.sha256` (`shasum -a 256 -c` on a Mac).
+
 ## Install
 
-**This is the whole game, not a patch.** For a first installation, unpack it into a new, empty directory and run the installer. **To upgrade, unpack it over your installed game** (the same build, legacy or modern): put the files of its directory into your game's directory, e.g. `tar xzf <archive> --strip-components=1 -C <game directory>`. Do not run the installer again: the files from your discs, your saved games, your profiles and your settings stay.
+**This is the whole game, not a patch.** For a first installation, unpack it into a new, empty directory and run the installer. **To upgrade, unpack it over your installed game** (the same build, legacy or modern): put the files of its directory into your game's directory, e.g. `tar xzf <archive> --strip-components=1 -C <game directory>`. Do not run the installer with your disc images again: the files from your discs, your saved games, your profiles and your settings stay. Then run the installer with `--verify` (for example `./linux-install.sh --verify`) to check the files from your discs.
 
 The full guide is [here](https://github.com/{{REPO}}/blob/{{TAG}}/docs/INSTALL.md).
 
@@ -36,6 +40,10 @@ cd nolf2src-{{ARCHIVE}}
 #### Steam Deck
 
 Add `NOLF2.exe` as a non-Steam game, enable compatibility mode, and pick a Proton runtime. (Untested so far.)
+
+### Mac
+
+The game runs in CrossOver (or another Wine). Unpack the archive, put both disc images in its folder, double-click `mac-install.command`, then run `NOLF2.exe` in a CrossOver bottle. (Untested so far.)
 
 ## What the modern build adds
 

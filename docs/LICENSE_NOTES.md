@@ -63,8 +63,8 @@ and default profile, from `assets/`) and map packs (`MapPack001.rez`,
 | `snddrv.dll`, `ltmsg.dll` | built here from this project's reconstructions (Monolith's code in substance; `ltmsg.dll`'s strings are the retail DLL's) | as above |
 | `binkw32.dll` (modern builds only) | our Bink player statically linked with FFmpeg | LGPL-2.1-or-later (FFmpeg); the source is `src/modern/binkw32/` and `ext/ffmpeg`, rebuilt by `build/ext.sh` |
 | `.pdb`, `.map` (debug builds only) | the linker's, for the binaries above | as those binaries |
-| `linux-run.sh`, `linux-install.sh`, `windows-install.bat`, `MANIFEST.txt`, `SHA256SUMS` | written for this project (the install scripts by `build/mkinstall.py`, with the sizes and SHA-256 of the disc images and the retail files they read, and where on the images each file's bytes are) | no licence is declared |
-| `nolf2src.rez`, `autoexec.cfg.retail`, `Default.prf.retail` (from which the install scripts write `autoexec.cfg` and `Profiles/Default.prf`) | the 1.3 update's data (`assets/`) | as `assets/` above |
+| `linux-run.sh`, `linux-install.sh`, `windows-install.bat`, `mac-install.command`, `MANIFEST.txt`, `SHA256SUMS`, `RETAIL.sha256` | written for this project (the install scripts by `build/mkinstall.py`, with the sizes and SHA-256 of the disc images and the retail files they read, and where on the images each file's bytes are; `RETAIL.sha256`, the SHA-256 of the retail files after `--prepare`) | no licence is declared |
+| `nolf2src.rez`, `autoexec.cfg.retail`, `Default.prf.retail` (from which the install scripts' `--prepare` makes `autoexec.cfg` and `Profiles/Default.prf`) | the 1.3 update's data (`assets/`) | as `assets/` above |
 | `MapPack001.rez`, `MapPack002.rez` | the official map packs' data (`assets/`) | as `assets/` above |
 
 It has no `.rez` archive or movie of the retail discs, no RAD Bink and no

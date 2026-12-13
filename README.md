@@ -97,6 +97,19 @@ archive, `out/<name>-public.tar.gz`, installs from the discs as the one of a
 normal build does. `make progress-ci` then checks the build against the
 hashes in `progress/hashes/`, without the retail game.
 
+Each public archive has an install script for each platform:
+`linux-install.sh`, `windows-install.bat` and `mac-install.command`. With
+no option, a script copies the retail files from the player's disc images,
+then it does `--prepare` and `--verify`. `--prepare` writes zeros over the
+retail game DLLs inside the `.rez` archives (it finds them by name in the
+directory of each archive) and makes the settings from the shipped copies.
+`--verify` checks the retail files against `RETAIL.sha256`. Thus, a player
+without the disc images can copy the files from an installed game, then
+do `--prepare` and `--verify` ("Manual install" in
+[`docs/INSTALL.md`](docs/INSTALL.md)). `SHA256SUMS` lists only the files of
+the archive, and `sha256sum -c SHA256SUMS` passes immediately after
+unpacking. `docs/BUILDING.md` ("Archives: private and public") tells more.
+
 `make modern` also needs the `ext/ffmpeg` submodule (FFmpeg, pinned to a
 release; `git submodule update --init ext/ffmpeg`): `build/ext.sh` builds
 the modern build's `binkw32.dll` on it, with Zig (in the build image).
