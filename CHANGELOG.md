@@ -10,6 +10,9 @@ covers each change in detail, under its item number (M-E1, M-G2 and so on).
 
 ## Unreleased
 
+- **The game starts with Proton's `PROTON_DXVK_D3D8=1`.** DXVK's Direct3D 8
+  refused the game's window and it stopped with the "hardware TnL
+  device" message. (M-E74)
 - **A crafted player name or chat line can no longer crash you through the
   error log.** With `ErrorLog 1`, each console line was written to
   `error.log` as a format string. (M-E73)

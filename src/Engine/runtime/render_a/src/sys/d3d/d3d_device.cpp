@@ -14,6 +14,11 @@
 #include "d3dmeshrendobj_rigid.h"
 #ifdef NOLF2SRC_MODERN
 #include "modernframelog.h"
+// MODERN.md M-E74: set once a device refused a window's immediate present
+// interval (DXVK's Direct3D 8 enforces D3D8's rule that a window takes only
+// D3DPRESENT_INTERVAL_DEFAULT): from then on every device and reset asks
+// for the default
+static bool g_bModernWindowIntervalDefault = false;
 #endif
 #include "d3dmeshrendobj_skel.h"
 #include "d3dmeshrendobj_vertanim.h"
@@ -97,6 +102,15 @@ void CD3D_Device::TryFallingBack_OnFailedDevCreate(D3DPRESENT_PARAMETERS* pPrese
 	d3d_GetColorMasks(pPresentationParam->BackBufferFormat,iBitCount,iAlphaMask,iRedMask,iGreenMask,iBlueMask);
 	pPresentationParam->AutoDepthStencilFormat = GetDefaultDepthStencilFormat(iBitCount,g_CV_StencilBitDepth);
 #ifdef NOLF2SRC_MODERN
+	// M-E74: a window's interval as D3D8 requires it (the immediate one,
+	// M-E62's, refused), and the same for every later device and reset
+	if (pPresentationParam->Windowed &&
+		pPresentationParam->FullScreen_PresentationInterval != D3DPRESENT_INTERVAL_DEFAULT)
+	{
+		pPresentationParam->FullScreen_PresentationInterval = D3DPRESENT_INTERVAL_DEFAULT;
+		g_bModernWindowIntervalDefault = true;
+		g_nModernVSyncCapHz = 0;		// the presents pace themselves now
+	}
 	// M-E13: and without antialiasing, with retail's swap effect and flags.
 	if (pPresentationParam->MultiSampleType != D3DMULTISAMPLE_NONE)
 	{
@@ -306,7 +320,8 @@ void CD3D_Device::SetPresentationParams(D3DPRESENT_PARAMETERS& PresentationParam
 	if (g_bRunWindowed)
 	{
 		HMODULE hNTDLL = GetModuleHandle("ntdll.dll");
-		if (hNTDLL && GetProcAddress(hNTDLL, "wine_get_version"))
+		if (hNTDLL && GetProcAddress(hNTDLL, "wine_get_version") &&
+			!g_bModernWindowIntervalDefault)	// M-E74
 		{
 			PresentationParam.FullScreen_PresentationInterval = D3DPRESENT_INTERVAL_IMMEDIATE;
 			if (g_CV_VSyncOnFlip.m_Val)
