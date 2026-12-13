@@ -95,6 +95,7 @@ function Get-RezEntries($path) {
             $pos = $d[0]
             $size = $d[1]
             $prefix = $d[2]
+            if ($size -eq 0) { continue }      # an empty directory (GAME.REZ has some)
             if ($pos + $size -gt $end -or $seen.ContainsKey("$pos/$size")) { return 'a damaged directory' }
             $seen["$pos/$size"] = $true
             $fs.Position = $pos

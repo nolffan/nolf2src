@@ -118,6 +118,7 @@ sub rez_entries {
     my @todo = ([$root, $rsize, '']);
     while (my $d = pop @todo) {
         my ($pos, $size, $prefix) = @$d;
+        next if $size == 0;            # an empty directory (GAME.REZ has some)
         return 'a damaged directory' if $pos + $size > $end || $seen{"$pos:$size"}++;
         sysseek($fh, $pos, 0);
         my $data = '';

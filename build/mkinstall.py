@@ -157,8 +157,9 @@ def rez_entries(f):
     """{lower-case name: (name, offset, size)} of each resource of a REZ
     archive (an open binary file), from its own directory. The name is the
     path in the archive, then a dot and the extension that the resource's
-    type gives (its four bytes, reversed: "LLD" is .dll). The algorithm of
-    the install scripts' --prepare."""
+    type gives (its four bytes, reversed: "LLD" is .dll). A directory of
+    size 0 is empty (GAME.REZ has some, several at one position). The
+    algorithm of the install scripts' --prepare."""
     f.seek(0, 2)
     end = f.tell()
     f.seek(0)
@@ -176,6 +177,8 @@ def rez_entries(f):
     try:
         while todo:
             pos, size, prefix = todo.pop()
+            if size == 0:              # an empty directory (GAME.REZ has some)
+                continue
             if pos + size > end or (pos, size) in seen:
                 raise ValueError("a damaged directory")
             seen.add((pos, size))
@@ -319,7 +322,7 @@ def main():
 
     records, preps, sums, written = [], [], [], []
     rows = {"game": [], "runtime": [], "legacy": []}
-    crosschecked = 0
+    crosschecked = readable = 0
     for rel in sorted(wanted, key=str.lower):
         f = wanted[rel]
         path = os.path.join(game, rel)
@@ -353,6 +356,15 @@ def main():
                 crosschecked += 1
         else:
             psize, psha = f.size, f.sha
+            # each archive's directory must be one that --prepare reads
+            # (GAME.REZ has empty directories)
+            if not nodiscs and rel.lower().endswith(".rez"):
+                with open(path, "rb") as fh:
+                    try:
+                        rez_entries(fh)
+                    except ValueError as e:
+                        sys.exit(f"mkinstall: {rel}: --prepare cannot read its directory: {e}")
+                readable += 1
             if f.path in ranges.zsum and ranges.zsum[f.path] != (psize, psha):
                 sys.exit(f"mkinstall: {f.path}: build/retail-ranges.txt gives it another "
                          "SHA-256, but no entry to zero")
@@ -428,7 +440,8 @@ def main():
           f"discs ({', '.join(n for n, ids in lst.sets if all(i in used for i in ids))}); "
           f"RETAIL.sha256: {len(sums)} files"
           + (f"; {crosschecked} archives zeroed by their directories match "
-             "build/retail-ranges.txt" if crosschecked else ""))
+             "build/retail-ranges.txt" if crosschecked else "")
+          + (f"; {readable} more archives' directories read" if readable else ""))
 
 
 # cmd runs this; everything from the first #__NOLF2_PS__ line on is never

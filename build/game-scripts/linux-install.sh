@@ -114,6 +114,8 @@ def entries(f):
     try:
         while todo:
             pos, size, prefix = todo.pop()
+            if size == 0:          # an empty directory (GAME.REZ has some)
+                continue
             if pos + size > end or (pos, size) in seen:
                 raise ValueError("a damaged directory")
             seen.add((pos, size))
