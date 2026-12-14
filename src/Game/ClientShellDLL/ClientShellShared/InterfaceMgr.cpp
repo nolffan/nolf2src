@@ -3135,6 +3135,30 @@ LTBOOL CInterfaceMgr::Draw()
 
 	if (g_vtDrawInterface.GetFloat())
 	{
+#ifdef NOLF2SRC_MODERN
+		// MODERN.md M-G93: the visor masks -- the binoculars', the space
+		// suit's and the cinematic ones made from it -- are a 4:3 picture
+		// on black, and on a wider screen the world showed past their
+		// sides (issue #2). Black out the margins while one is drawn, as
+		// M-G34 does for the scope and the camera, and as M-G90 a little
+		// into the 4:3 area, where the masks fall short of its sides.
+		int nMaskMargin = (int)g_pInterfaceResMgr->GetXOffset();
+		if (nMaskMargin > 0 && GetGameState() == GS_PLAYING &&
+			(IsOverlayActive(OVM_BINOC) || IsOverlayActive(OVM_SS_MASK) ||
+			 IsOverlayActive(OVM_CINEMATIC_4) || IsOverlayActive(OVM_CINEMATIC_5) ||
+			 IsOverlayActive(OVM_CINEMATIC_6)))
+		{
+			HSURFACE hScreen = g_pLTClient->GetScreenSurface();
+			uint32 nW = 0, nH = 0;
+			g_pLTClient->GetSurfaceDims(hScreen, &nW, &nH);
+			nMaskMargin += (int)((nH * 3 + 99) / 100);	// 3% of the height, rounded up
+			LTRect rcSide;
+			rcSide.Init(0, 0, nMaskMargin, nH);
+			g_pLTClient->FillRect(hScreen, &rcSide, kBlack);
+			rcSide.Init(nW - nMaskMargin, 0, nW, nH);
+			g_pLTClient->FillRect(hScreen, &rcSide, kBlack);
+		}
+#endif
 		// Update letter box...
 
 		UpdateLetterBox();

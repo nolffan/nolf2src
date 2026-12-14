@@ -10,6 +10,9 @@ covers each change in detail, under its item number (M-E1, M-G2 and so on).
 
 ## Unreleased
 
+- **The space suit's visor and the binoculars fill a wide screen.** On
+  screens wider than 4:3 the world showed beside them, in play and in
+  cutscenes. (M-G93)
 - **The installers have `--prepare` and `--verify`, and there is one for
   the Mac.** Without disc images, copy the retail files from an installed
   game, then run the installer with `--prepare` and `--verify`
