@@ -38,7 +38,7 @@ README.md for the current state.
   included, 5 third-party, none unaccounted for), and tarballs leave out
   saves and player profiles.
 
-## Changes to `rez` (in the submodule only, uncommitted)
+## Changes to `rez` (made when it was a submodule)
 
 - A new release, `nolf2-eu-1.3`: the European install with the English 1.3
   update applied.

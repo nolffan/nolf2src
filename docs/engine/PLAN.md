@@ -1101,7 +1101,7 @@ Done: nolfsrc's release pattern, for NOLF2 (`docs/BUILDING.md`, "Archives";
   MSZIP folder, 29.5 MB unpacked) holding its own IS6 setup; the list
   records the cabinet's offset and the unpacked folder's SHA-256, and the
   ranges of the update's files in it. Every way is read back and checked
-  here against `ext/rez/games/nolf2-eu-1.3/`. Output files are then the retail
+  against the rez repository's `games/nolf2-eu-1.3/`. Output files are then the retail
   file in order with `C`/`Z`/`L` runs (the retail DLLs blanked in
   GAME2.REZ, GAMEDLL.REZ, Update_v1x3.rez), each checked by SHA-256; no
   optional or player's-own files any more. The scripts need an inflater
@@ -1125,7 +1125,8 @@ Done: nolfsrc's release pattern, for NOLF2 (`docs/BUILDING.md`, "Archives";
   1.2 GB instead of 1.8.
 - `.github/workflows/public-archives.yml`, as nolfsrc's now: a job
   "prepare" fetches the EU and USA disc zips and the SDK image only on a
-  cache miss (keyed on `ext/rez/isos/SHA256SUMS`) and writes the docker layer
+  cache miss (keyed on `isos/SHA256SUMS` of rez, then a submodule; it is no
+  longer one) and writes the docker layer
   cache; then four build jobs (a matrix, fail-fast off) each build one
   variant with `NOLF2SRC_ARCHIVES=public` (no private archive is made) and
   upload its `-public.tar.gz` itself (upload-artifact v7, `archive:
@@ -2214,7 +2215,7 @@ Both halves of that lead tried (Lithtech.exe, against 68d25fb):
 
 - **The encrypted pages read for placement.** progress/targets.py gives
   Lithtech.exe `readable` (out/mpdemo/Lithtech-readable.exe, made by
-  build/progress.sh from ext/rez/'s demo chunks with ext/tools/demoimports.py
+  build/progress.sh from the demo's engine (`make demo`) with ext/tools/demoimports.py
   extract + plain); ext/tools/progress.py enumerates and compares from it,
   the rows there stay `encrypted`. Lithtech.exe unplaced 113 -> 64 (tools
   433cecf); then the shape count (short functions covered by count) also

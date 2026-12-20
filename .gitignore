@@ -4,9 +4,8 @@ out/
 # your own disc images and installers, which make retail, make sdk and make
 # demo install from (docs/BUILDING.md; hard links are good)
 /isos/
-# the ext/rez/ submodule's directory, which older checkouts have: no longer
-# a submodule (its data stays where it is)
-/ext/rez/
+# git worktrees of this repository (ext/tools/agentwt.sh makes them here)
+/.worktrees/
 # build/build.mk's Wine prefix, generated rules and header dependencies
 /.wine/
 /.build/
