@@ -1,5 +1,10 @@
 #include "stdafx.h"
 #include "regmgr32.h"
+#ifdef NOLF2SRC_MODERN
+// MODERN.md M-L7: the values in launcher.ini beside the program; the
+// registry is only read (src/modern/settings/).
+#include "../modern/settings/regmgr32_ini.cpp"
+#else
 
 // ----------------------------------------------------------------------- //
 //
@@ -496,3 +501,4 @@ CString CRegMgr32::CombineKeys(char *szKey1, char *szKey2, char *szKey3, char *s
 	}
 	return buf;
 }
+#endif // NOLF2SRC_MODERN

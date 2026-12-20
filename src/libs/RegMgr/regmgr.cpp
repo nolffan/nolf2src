@@ -1,6 +1,11 @@
 
 #include "windows.h"
 #include "regmgr.h"
+#ifdef NOLF2SRC_MODERN
+// MODERN.md M-G71: the values in launcher.ini beside the program; the
+// registry is only read (src/modern/settings/).
+#include "../modern/settings/regmgr_ini.cpp"
+#else
 
 BOOL CRegMgr::Init(const char* sCompany, const char* sApp, const char* sVersion, const char* sSubKey, HANDLE hRootKey, char* sRoot2)
 {
@@ -167,3 +172,4 @@ BOOL CRegMgr::DeleteUnderSubKey(const char* sSubKey) {
   if (RegDeleteKey(m_hSubKey,sSubKey) == ERROR_SUCCESS) return TRUE;
   else return FALSE;
 };
+#endif // NOLF2SRC_MODERN

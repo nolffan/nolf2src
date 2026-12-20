@@ -46,6 +46,11 @@ private:
   HKEY m_hSubKey;
   char m_sApp[256];
   char m_sSubKey[256];
+#ifdef NOLF2SRC_MODERN
+  // MODERN.md M-G71: the key in use, as a path under m_hRootKey
+  // (src/modern/settings/regmgr_ini.cpp)
+  char m_sKey[1024];
+#endif
 };            
 
 #endif

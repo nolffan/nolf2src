@@ -128,10 +128,11 @@ never starts and the launcher says it cannot launch the server.
 (`CShell.dll`, `Object.lto`), through `CRegMgr32::OpenKey` and `CRegMgr::Init` ·
 `src/Game/Launcher/Launcher.cpp`, `src/Game/Shared/VersionMgr.cpp`
 
-> **FIXED in the modern build** (`NOLF2SRC_MODERN`, MODERN.md M-L6, M-L7,
-> M-G71): the launcher and the game keep their values under
-> `HKEY_CURRENT_USER`, and the launcher
-> plays from its own folder. The release build keeps the retail code.
+> **FIXED in the modern build** (`NOLF2SRC_MODERN`, MODERN.md M-L7,
+> M-G71; M-L6): the launcher, the game and the dedicated server keep their
+> values in `launcher.ini` beside the program. They only read the
+> registry, and never write to it. The launcher plays from its own folder.
+> The release build keeps the retail code.
 
 Both open `HKEY_LOCAL_MACHINE\SOFTWARE\Monolith Productions\No One Lives
 Forever 2\1.0` with `KEY_READ | KEY_WRITE` -- the game creates every key on

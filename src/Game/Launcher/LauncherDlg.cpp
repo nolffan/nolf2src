@@ -922,8 +922,8 @@ BOOL CLauncherDlg::LaunchGame(DWORD dwAction)
 #ifdef NOLF2SRC_MODERN
 	// MODERN.md M-L6, M-L7: no key, or no InstallDir in it, is no error:
 	// the install directory is the one InitInstance settled on (the
-	// launcher's own, or InstallDir). The key -- the user's -- still gives
-	// the updates' and the mod's archives below, if it has them.
+	// launcher's own, or InstallDir). The key -- launcher.ini, M-L7 -- still
+	// gives the updates' and the mod's archives below, if it has them.
 	theApp.OpenRegistryKey();
 	char sDir[256];
 	strncpy(sDir, theApp.m_csInstallDir, sizeof(sDir) - 1);

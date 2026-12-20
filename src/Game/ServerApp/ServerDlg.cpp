@@ -540,7 +540,8 @@ DWORD CServerDlg::DoHost( )
 	regMgr.Init();
 #ifdef NOLF2SRC_MODERN
 	// MODERN.md M-G50: no registry key, no mod: the retail game. M-G71:
-	// the user's key, where the modern launcher keeps the mod chosen
+	// launcher.ini (then the user's key, read only), where the modern
+	// launcher keeps the mod chosen
 	bool bModernRegistry = regMgr.OpenKey( HKEY_CURRENT_USER, "SOFTWARE", "Monolith Productions", (char*)REGPRODUCTNAME,
 		(char *)REGPRODUCTVER ) ? true : false;
 #else
@@ -1633,7 +1634,8 @@ bool CServerDlg::AddResources( )
 	// (nolf2src.rez, assets/README.md) is taken from the game directory
 	// when it is there, and customrez.txt
 	// (below) can name any other.
-	// M-G71: the user's key (the modern launcher's and game's)
+	// M-G71: launcher.ini (then the user's key, read only), the modern
+	// launcher's and game's
 	bool bModernRegistry = regMgr.OpenKey( HKEY_CURRENT_USER, "SOFTWARE", "Monolith Productions", (char*)REGPRODUCTNAME,
 		(char *)REGPRODUCTVER ) ? true : false;
 	DWORD nModernUpdateNum = 0;

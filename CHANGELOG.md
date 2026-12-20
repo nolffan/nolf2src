@@ -10,6 +10,12 @@ covers each change in detail, under its item number (M-E1, M-G2 and so on).
 
 ## Unreleased
 
+- **No settings in the registry.** The launcher, the game and the
+  dedicated server keep their settings (the launcher's options, the last
+  profile, the finished game's chapter list, the mod) in `launcher.ini`
+  beside the program. Before, they were under the user's registry key,
+  which a new Wine or Proton prefix loses. A value that the file does not
+  have is read from that key, but the key is never written. (M-L7, M-G71)
 - **"4:3 cinematics" is now `RestrictCinematicsTo4x3`**, the name nolfsrc
   uses. A config with only the old `Cinematics43` keeps its value. (M-G36)
 - **The space suit's visor and the binoculars fill a wide screen.** On

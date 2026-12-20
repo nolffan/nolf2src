@@ -41,7 +41,7 @@
 #
 # The modern build's launcher needs nothing from the registry (it plays the
 # game in its own directory, docs/MODERN.md M-L6, and keeps its settings
-# under the user's key, M-L7). The legacy build's is the retail one, which
+# in launcher.ini beside it, M-L7). The legacy build's is the retail one, which
 # reads what the retail installer left in the registry, and this script
 # writes that into its Wine prefix, under HKLM\Software\Monolith
 # Productions\No One Lives Forever 2\1.0:

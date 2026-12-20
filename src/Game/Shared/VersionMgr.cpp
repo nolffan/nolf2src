@@ -33,10 +33,13 @@ CVersionMgr::CVersionMgr()
 
 #ifdef NOLF2SRC_MODERN
 	// MODERN.md M-G71: the game's values (Language, ProfileName, EndGame)
-	// under HKEY_CURRENT_USER, where the modern launcher keeps its own
-	// (M-L7). RETAIL: HKEY_LOCAL_MACHINE, opened for writing, which without
-	// an administrator (or UAC's registry virtualization) failed: nothing
-	// was kept.
+	// in launcher.ini beside the program, where the modern launcher keeps
+	// its own (M-L7; CRegMgr of the modern build, src/modern/settings/). A
+	// value the file does not have is read from this key under
+	// HKEY_CURRENT_USER, where the modern build kept them before; nothing
+	// is written to the registry. RETAIL: HKEY_LOCAL_MACHINE, opened for
+	// writing, which without an administrator (or UAC's registry
+	// virtualization) failed: nothing was kept.
 	m_regMgr.Init("Monolith Productions", GAME_NAME, "1.0", NULL, HKEY_CURRENT_USER);
 #else
 	m_regMgr.Init("Monolith Productions", GAME_NAME, "1.0");

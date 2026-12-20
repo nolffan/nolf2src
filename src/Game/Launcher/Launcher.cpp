@@ -189,8 +189,8 @@ BOOL CLauncherApp::InitInstance()
 	// (HKEY_LOCAL_MACHINE, for a launcher run without elevation and without
 	// UAC's registry virtualization), the launcher skipped all of this --
 	// no rez files found, no command line read -- and offered only
-	// "Install". Here the key is the user's (OpenRegistryKey makes it), and
-	// should even that fail, the rest runs anyway, with the defaults.
+	// "Install". Here the values are in launcher.ini (M-L7), and should
+	// the key not open, the rest runs anyway, with the defaults.
 	OpenRegistryKey();
 	if(TRUE)
 #else
@@ -798,12 +798,15 @@ CString CLauncherApp::GetAdvancedOptionsCommandLineString()
 BOOL CLauncherApp::OpenRegistryKey()
 {
 #ifdef NOLF2SRC_MODERN
-	// MODERN.md M-L7: HKEY_CURRENT_USER\SOFTWARE\Monolith Productions\No One
-	// Lives Forever 2\1.0, made the first time, where the game (CVersionMgr,
-	// M-G71) keeps its values too. RETAIL: HKEY_LOCAL_MACHINE, opened for
-	// writing, which only an administrator -- or UAC's registry
-	// virtualization, which redirects the writes to a per-user copy -- may
-	// do.
+	// MODERN.md M-L7: the section [Monolith Productions\No One Lives
+	// Forever 2\1.0] of launcher.ini beside the program, where the game
+	// (CVersionMgr, M-G71) keeps its values too (CRegMgr32 of the modern
+	// build, src/modern/settings/). A value the file does not have is read
+	// from this key under HKEY_CURRENT_USER, where the modern build kept its
+	// values before; nothing is written to the registry. RETAIL:
+	// HKEY_LOCAL_MACHINE, opened for writing, which only an administrator --
+	// or UAC's registry virtualization, which redirects the writes to a
+	// per-user copy -- may do.
 	if(m_RegMgr.OpenKey(HKEY_CURRENT_USER,"SOFTWARE","Monolith Productions",(char*)GAME_NAME,(char *)(LPCTSTR)m_csAppVersion))
 	{
 		return TRUE;
