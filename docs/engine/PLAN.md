@@ -672,11 +672,10 @@ now replaces files instead.
 NOLF2.exe 309 as before. `make test` passes on the release build;
 `playtest-newgame.txt` and `playtest-movies.txt` pass on the modern one.
 
-**Left** (`docs/MODERN.md`, todo): menus and HUD in a centred 4:3 area (M-G2;
-then `PLAYTEST_MAP=modern`), windowed mode at any size (M-E2, render_a),
-raw mouse input (M-E3), high-frame-rate checks before a default
-`MaxFPS` (M-E4), drawing the console (M-E5), Internet play without the
-WON servers (M-E6), an FOV option (M-G4).
+**Left** (`docs/MODERN.md`, todo): Internet play without the WON servers
+(M-E6). Since this package, these items are done: menus and HUD at wide
+resolutions (M-G2), windowed mode at any size (M-E2), mouse look (M-E3),
+high frame rates (M-E4), the console (M-E5) and the FOV option (M-G4).
 
 ### 9a. net
 
