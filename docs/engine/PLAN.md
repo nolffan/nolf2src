@@ -59,7 +59,7 @@ Background, in this directory:
 | 9a | `net`: multiplayer with the built engine (dedicated server and client over UDP); kernel/net and the server-side modules matched | 3, 7 | done: our Lithtech.exe joins our NOLF2Srv.exe/server.dll (and retail's server.dll) over loopback, `ext/tools/mptest.sh`; server.dll +102, Lithtech.exe +104 identical |
 | 9b | `rendermatch`: render_a/render_b structures and file formats against retail, the renderer in the game, byte matching | 6, 7 | done: layouts and loaders fixed (below); Lithtech.exe 5,509 -> 5,792 identical |
 | 9c | `cshell`: the game DLLs (`CShell.dll`, `Object.lto`, `ClientFx.fxd`) against retail: what the source release does not have of 1.3 | 9 | done: one layout (CInterfaceTimer) was most of CShell's gap; CShell.dll 5,234 -> 5,414 identical (91.7% -> 98.4% of its bytes), Object.lto 9,253 -> 9,254; the rest is listed below |
-| 10 | `release`: public archives built by GitHub Actions, as nolfsrc does (its commits "Install scripts that copy the game's data out of the player's discs", "Package each game directory as a -private and a -public archive", "Build switches for CI: NOLF_ARCHIVES and IMAGE_BUILD", "CI: build the four public archives on GitHub Actions", "CI: check the release build for byte regressions", "CI: upload each archive unzipped") | 7, 8 and everything ported | done: -private / -public archives, install scripts from the player's own disc images (EU or USA) and 1.3 update, linux-run*.sh, the workflow as nolfsrc's now (prepare + four parallel jobs; not yet run on GitHub); ServerDir.dll's score made reproducible by package 11 |
+| 10 | `release`: public archives built by GitHub Actions, as nolfsrc does (its commits "Install scripts that copy the game's data out of the player's discs", "Package each game directory as a -private and a -public archive", "Build switches for CI: NOLFSRC_ARCHIVES and IMAGE_BUILD", "CI: build the four public archives on GitHub Actions", "CI: check the release build for byte regressions", "CI: upload each archive unzipped") | 7, 8 and everything ported | done: -private / -public archives, install scripts from the player's own disc images (EU or USA) and 1.3 update, linux-run*.sh, the workflow as nolfsrc's now (prepare + four parallel jobs; not yet run on GitHub); ServerDir.dll's score made reproducible by package 11 |
 | 11 | `bugs`: the variants (debug, modern, modern-debug) checked to build the whole game, engine included, and to play; `docs/RETAIL_BUGS.md`; the safe fixes in the modern build | 7, 8 | done: every variant builds every binary with its define and passes the playtest; 48 entries listed, 23 of them fixed in the modern build (three only on one side: see the notes) (M-G5..M-G16, M-L3, M-E7..M-E12) |
 | 12 | `modernizer`: the NOLF 2 Modernizer (haekb) inventoried change by change in `docs/MODERN.md`, its fixes and features reimplemented in the modern build, its known issues answered | 8, 11 | done for the most part: no disc / CD key, its retail crash fixes, widescreen menus/HUD/FOV/zoom, mouse look (M-E3), frame limiter, windows, focus, display options (FOV, frame limit, antialiasing, 4:3 cinematics), wheel, fps counter, anisotropy, scope margins, the dedicated server without the registry; left: the console (M-E5), Internet play (M-E6), controllers (M-G47), jukebox (M-G46), the damage flash's width (M-G38) |
 | 13 | `mouse`: why mouse look jumps about (a player's report, modern build on a desktop under Wine) | 7 | done: retail's `input_ReadInput` (Lithtech.exe 0x4319b0, byte-identical in both builds) adds a look axis's last event again per pass and per frame; MODERN.md M-E3 (with M-E4's frame limit) is the fix; `docs/RETAIL_BUGS.md` has it and the packages' retail bugs |
@@ -99,7 +99,7 @@ Done. What there is now:
   decide which Jupiter files exist in 2002 and which functions to drop.
   Regenerate with `ext/tools/macinventory.py --jupiter ../fear/Dev/Source`; it
   needs the installed Mac release, which the build does not use: name its
-  directory with `NOLF2_MAC_DIR=<directory>` (`make shell` mounts it at
+  directory with `NOLF2SRC_MAC_DIR=<directory>` (`make shell` mounts it at
   `/mac`).
 - `progress/engine/Lithtech-iat-calls.csv`: the import behind each of the
   1,514 redirected `call [IAT]` sites (all paired with the demo).
@@ -638,7 +638,7 @@ n8.1.3 as a submodule (nolfsrc's pin; `.gitmodules`, shallow), and
 `build/ext.sh` builds its Bink decoders and our player on them
 (`src/modern/binkw32/`, nolfsrc's player plus `BinkDX8SurfaceType` and the
 D3D8 surface formats NOLF2's engine uses) with `zig cc` into `out/ext/`;
-`variant.sh` sets `NOLF2_MIDDLEWARE=open`, `all.sh` step 2 installs it
+`variant.sh` sets `NOLF2SRC_MIDDLEWARE=open`, `all.sh` step 2 installs it
 (`retailextract.py openruntime`, audited as `EXT`) and only the Microsoft
 runtime from retail. The engine looks up twelve Bink entry points at run
 time (`binkvideomgrimpl.cpp`); no game DLL imports Bink. No OpenMiles:
@@ -1080,7 +1080,7 @@ Done: nolfsrc's release pattern, for NOLF2 (`docs/BUILDING.md`, "Archives";
   build): the same without every file `MANIFEST.txt` lists as `data` or
   `THIRD-PARTY` (listed in the stage's `disc-files.txt`), with
   `linux-install.sh` and `windows-install.bat`.
-  `NOLF2_ARCHIVES` (default `private public`) picks them; `IMAGE_BUILD=0`
+  `NOLF2SRC_ARCHIVES` (default `private public`) picks them; `IMAGE_BUILD=0`
   makes `make image` take the docker image as it is.
 - `ext/tools/mkinstall.py` writes the install scripts. As nolfsrc's (its
   8a94af5, 9b6f580, b850912, 1792b21) they read the player's own *disc
@@ -1113,7 +1113,7 @@ Done: nolfsrc's release pattern, for NOLF2 (`docs/BUILDING.md`, "Archives";
   about 13 KB.
 - `make retail` also fetches the USA discs (`build/retail.sh`'s
   `retail_discs`), as mkinstall needs both releases' images; without them
-  the public archive is skipped (an error with `NOLF2_ARCHIVES`).
+  the public archive is skipped (an error with `NOLF2SRC_ARCHIVES`).
 - The run scripts are `linux-run.sh` and `linux-run-launcher.sh`, as in
   nolfsrc; `build/all.sh` removes the old names from a game directory.
 - `make debug`/`make modern-debug` were broken on master by package 11's
@@ -1127,12 +1127,12 @@ Done: nolfsrc's release pattern, for NOLF2 (`docs/BUILDING.md`, "Archives";
   "prepare" fetches the EU and USA disc zips and the SDK image only on a
   cache miss (keyed on `ext/rez/isos/SHA256SUMS`) and writes the docker layer
   cache; then four build jobs (a matrix, fail-fast off) each build one
-  variant with `NOLF2_ARCHIVES=public` (no private archive is made) and
+  variant with `NOLF2SRC_ARCHIVES=public` (no private archive is made) and
   upload its `-public.tar.gz` itself (upload-artifact v7, `archive:
   false`); the legacy release job runs `make progress`. actionlint passes
   it.
 
-Tested here with `NOLF2_ARCHIVES=public IMAGE_BUILD=0` (the CI switches):
+Tested here with `NOLF2SRC_ARCHIVES=public IMAGE_BUILD=0` (the CI switches):
 `make`, `make debug`, `make modern`, `make modern-debug` write the four
 public archives (4.6, 22, 5.5 and 23 MB) and no private one. Each was
 unpacked into an empty directory and installed from the redump images:

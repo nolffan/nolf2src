@@ -6,11 +6,11 @@
 # of it is committed here (docs/LICENSE_NOTES.md).
 #
 # JUPITER_SDK      the name of the install directory
-# NOLF2_SDK        where it is installed: out/retail/lithtech-jupiter-51 by
+# NOLF2SRC_SDK        where it is installed: out/retail/lithtech-jupiter-51 by
 #                  default (build/variant.sh sets it to the checkout's)
 # jupiter_source   prints out/retail/lithtech-jupiter-51, if it is installed
 # jupiter_install  installs the WONAPI source from the SDK's image in isos/
-#                  (or $NOLF2_ISOS), unless it is installed already from
+#                  (or $NOLF2SRC_ISOS), unless it is installed already from
 #                  the same build/sdk-files.txt (`make sdk`; every build with
 #                  the retail game runs it)
 # jupiter_verify   checks every installed file against build/sdk-files.txt
@@ -20,7 +20,7 @@ JUPITER_SDK=lithtech-jupiter-51
 
 jupiter_repo() { (cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd); }
 
-jupiter_root() { echo "${NOLF2_SDK:-$(jupiter_repo)/out/retail/$JUPITER_SDK}"; }
+jupiter_root() { echo "${NOLF2SRC_SDK:-$(jupiter_repo)/out/retail/$JUPITER_SDK}"; }
 
 jupiter_source() {
     local d

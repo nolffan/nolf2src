@@ -2,7 +2,7 @@
 # the byte check, and the nightly and tagged releases.
 #
 # The runner has no disc images and no retail data, so every build is
-# `make NODISCS=1 <target>` (build/all.sh, NOLF2_NODISCS=1):
+# `make NODISCS=1 <target>` (build/all.sh, NOLF2SRC_NODISCS=1):
 #
 #   * It compiles every binary from this repository as always, with the
 #     retail art that is committed in assets/art/, and takes the release
@@ -114,7 +114,7 @@ jobs:
             submodules: ''
     name: ${{ matrix.name }}
     env:
-      NOLF2_ARCHIVES: public
+      NOLF2SRC_ARCHIVES: public
       IMAGE_BUILD: 0           # the step "Build image" loads it, cached
     steps:
       - uses: actions/checkout@v4

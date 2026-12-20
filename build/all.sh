@@ -16,7 +16,7 @@
 # same way (out/retail/lithtech-jupiter-51/, build/jupiter.sh). It only
 # reads those directories.
 #
-# NOLF2_NODISCS=1 builds without the retail game and without the SDK (the
+# NOLF2SRC_NODISCS=1 builds without the retail game and without the SDK (the
 # CI build, `make NODISCS=1`, for any variant). Every binary is the same as
 # with them: the art they are compiled with is committed (assets/art/), and
 # so is the release build's ServerDir.dll (assets/serverdir/), which is used
@@ -42,7 +42,7 @@
 #   2. third-party runtime  Bink (binkw32.dll) and the Microsoft C++ and MFC
 #                         runtime DLLs, from the retail game: licensed
 #                         binaries with no source. The modern build
-#                         (NOLF2_MIDDLEWARE=open, set by build/variant.sh)
+#                         (NOLF2SRC_MIDDLEWARE=open, set by build/variant.sh)
 #                         takes only the Microsoft runtime from the retail
 #                         game, and our own binkw32.dll -- a Bink player on
 #                         FFmpeg, built from src/modern/binkw32/ and the
@@ -120,14 +120,14 @@ export WINEDEBUG=-all
 cd "$REPO"
 source build/retail.sh
 source build/jupiter.sh
-OUT="${NOLF2_GAME_OUT:-out/nolf2-legacy-release}"
+OUT="${NOLF2SRC_GAME_OUT:-out/nolf2-legacy-release}"
 NODISCS=
-if [ "${NOLF2_NODISCS:-0}" = 1 ]; then
+if [ "${NOLF2SRC_NODISCS:-0}" = 1 ]; then
     NODISCS=1
     RETAIL=-
     # not the game directory of a real build: this one does not play
     # (build/variant.sh gives its own, out/<name>-nodiscs)
-    OUT="${NOLF2_GAME_OUT:-out/nolf2-legacy-release-nodiscs}"
+    OUT="${NOLF2SRC_GAME_OUT:-out/nolf2-legacy-release-nodiscs}"
 else
     RETAIL="$(retail_dir)"
     retail_verify
@@ -220,7 +220,7 @@ chmod +x "$OUT/linux-run.sh"
 # (headless under xvfb-run; usage in its header)
 cp build/game-scripts/linux-server.sh "$OUT/" && chmod +x "$OUT/linux-server.sh"
 
-if [ "${NOLF2_MIDDLEWARE:-retail}" = open ]; then
+if [ "${NOLF2SRC_MIDDLEWARE:-retail}" = open ]; then
     if [ -n "$NODISCS" ]; then
         step "2. open runtime: our Bink player on FFmpeg (build/ext.sh); without the retail game, only the manifest rows of the Microsoft runtime"
     else
@@ -228,7 +228,7 @@ if [ "${NOLF2_MIDDLEWARE:-retail}" = open ]; then
     fi
     bash build/ext.sh
     python3 build/retailextract.py thirdparty "$RETAIL" "$OUT" open
-    python3 build/retailextract.py openruntime "${NOLF2_EXT_OUT:-out/ext}" "$OUT"
+    python3 build/retailextract.py openruntime "${NOLF2SRC_EXT_OUT:-out/ext}" "$OUT"
 else
     if [ -n "$NODISCS" ]; then
         step "2. third-party runtime: without the retail game, only the manifest rows of Bink and the Microsoft runtime"
@@ -300,12 +300,12 @@ PY
 step "5. audit: every PE file in $OUT"
 python3 build/retailextract.py audit "$OUT"
 
-# (NOLF2_PACKAGE=0 skips it: build/variant.sh packages its game directory
+# (NOLF2SRC_PACKAGE=0 skips it: build/variant.sh packages its game directory
 # itself)
-if [ "${NOLF2_PACKAGE:-1}" = 1 ] && [ -n "$NODISCS" ]; then
+if [ "${NOLF2SRC_PACKAGE:-1}" = 1 ] && [ -n "$NODISCS" ]; then
     step "6. package: $OUT -> $(dirname "$OUT")/$(basename "$OUT" -nodiscs)-public.tar.gz (no private archive without the retail game)"
     bash "$REPO/build/package.sh" "$OUT" "$(basename "$OUT" -nodiscs)"
-elif [ "${NOLF2_PACKAGE:-1}" = 1 ]; then
+elif [ "${NOLF2SRC_PACKAGE:-1}" = 1 ]; then
     step "6. package: $OUT -> $OUT-private.tar.gz, -public.tar.gz"
     bash "$REPO/build/package.sh" "$OUT"
 fi

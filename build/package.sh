@@ -28,13 +28,13 @@
 #                               them. The scripts' --verify, or `sha256sum
 #                               -c RETAIL.sha256`, checks them.
 #
-# NOLF2_ARCHIVES (default "private public") says which to write; with
+# NOLF2SRC_ARCHIVES (default "private public") says which to write; with
 # "public" alone (the CI build, .github/workflows/ci.yml) the private one is
 # not made.
 #
 # A game directory built without the retail game (NODISCS=1: it has
 # NOT-PLAYABLE.txt, and it is out/<name>-nodiscs/) has no private archive:
-# it is skipped, or an error if NOLF2_ARCHIVES asks for it. Its public
+# it is skipped, or an error if NOLF2SRC_ARCHIVES asks for it. Its public
 # archive is the same as one built with the retail game (NOT-PLAYABLE.txt is
 # left out of it).
 #
@@ -66,7 +66,7 @@ NAME="${2:-$DIR}"
 PARENT="$(dirname "$OUT")"
 PKG="$PARENT/$NAME-private.tar.gz"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ARCHIVES=" ${NOLF2_ARCHIVES:-private public} "
+ARCHIVES=" ${NOLF2SRC_ARCHIVES:-private public} "
 NODISCS=
 [ -f "$OUT/NOT-PLAYABLE.txt" ] && NODISCS=1
 
@@ -91,8 +91,8 @@ EXCLUDE=(--exclude="$DIR/Save/*" --exclude="$DIR/Profiles/*" --exclude="$DIR/aut
 
 rm -f "$PARENT/$NAME.tar" "$PARENT/$NAME.tar.gz"
 if [[ $ARCHIVES == *" private "* ]] && [ -n "$NODISCS" ]; then
-    if [ -n "${NOLF2_ARCHIVES:-}" ]; then
-        echo "   $PKG: $OUT was built without the retail game, but NOLF2_ARCHIVES asks for it" >&2
+    if [ -n "${NOLF2SRC_ARCHIVES:-}" ]; then
+        echo "   $PKG: $OUT was built without the retail game, but NOLF2SRC_ARCHIVES asks for it" >&2
         exit 1
     fi
     echo "   $PKG: skipped (built without the retail game)"

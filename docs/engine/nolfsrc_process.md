@@ -268,7 +268,7 @@ The evidence CSVs change the denominator, so each row must carry evidence:
 | Engine source paths | invented | Mac binary strings: `Source/Engine/Runtime/{client,kernel,kernel/mem,model,render_a/src/sys/d3d,render_b/src/sys/d3d,server,shared,sound}/src/...`, `Source/Engine/libs/rezmgr`, `Source/libs/stdlith` | the same `runtime/<module>/src/` tree |
 
 **The Mac NOLF2 engine is a significant resource that nolf2src does not use yet.**
-`$NOLF2_MAC_DIR/NOLF2.app/Contents/MacOS/NOLF2` (the installed Mac release) is a GCC-built Mach-O PowerPC binary.
+`$NOLF2SRC_MAC_DIR/NOLF2.app/Contents/MacOS/NOLF2` (the installed Mac release) is a GCC-built Mach-O PowerPC binary.
 It has about 19,500 symbols; this survey extracted about 11k demangled
 names. The NOLF2Srv Mac bundle's `server` (`Contents/Resources/server.dll/Contents/MacOS/server`)
 has about 3,080 functions, 3,043 of which also appear in the Mac client engine. That confirms

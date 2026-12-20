@@ -43,7 +43,7 @@ usage() {
 
 # The retail images: this checkout's out/reference/, or, in a tree under
 # out/, the checkout's.
-REF="${NOLF2_REFERENCE:-}"
+REF="${NOLF2SRC_REFERENCE:-}"
 if [ -z "$REF" ]; then
     for r in "$REPO/out/reference" "$REPO/../reference"; do
         [ -d "$r" ] && { REF="$r"; break; }

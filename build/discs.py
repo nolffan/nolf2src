@@ -26,7 +26,7 @@ This script uses that list and nothing else to install the files, as the
 setup does. It runs no part of an image or installer.
 
 The images are the files you give on the command line. If you give no
-files, the script looks in $NOLF2_ISOS, or else in isos/ at the root of
+files, the script looks in $NOLF2SRC_ISOS, or else in isos/ at the root of
 the repository. Each image can be:
 
   .iso   a plain image, 2048-byte sectors (your own rip, for example)
@@ -311,7 +311,7 @@ def unpack_folder(exe, base):
 
 def candidates(args):
     """The image files to look at: the arguments, or the files in
-    $NOLF2_ISOS or isos/ (and the directories given)."""
+    $NOLF2SRC_ISOS or isos/ (and the directories given)."""
     if args:
         out = []
         for a in args:
@@ -320,7 +320,7 @@ def candidates(args):
             else:
                 out.append(a)
         return out
-    d = os.environ.get("NOLF2_ISOS") or os.path.join(REPO, "isos")
+    d = os.environ.get("NOLF2SRC_ISOS") or os.path.join(REPO, "isos")
     return candidates_in(d)
 
 
@@ -424,7 +424,7 @@ def missing_message(lst, found, name):
             lines.append(f"  the installer {u.name} ({u.size} bytes, SHA-256 {u.sha})")
     lines += [
         "Put them in isos/ at the root of the repository (a hard link is good:",
-        "ln <image> isos/), or set NOLF2_ISOS=<directory>. A disc image can be a",
+        "ln <image> isos/), or set NOLF2SRC_ISOS=<directory>. A disc image can be a",
         ".iso, a .bin with its .cue, or a .zip that holds one of them; an",
         "installer is the .exe as it was published.",
         "See docs/BUILDING.md, \"What you need\".",

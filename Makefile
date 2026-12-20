@@ -14,7 +14,7 @@
 # and Contract J.A.C.K. projects; ext/tools/README.md), the compilers,
 # ext/toolchains/ (ext/toolchains/README.md), ext/lithtools/, whose lithrez
 # packs assets/ into the game's archives (build/lithrez.sh) -- and your own
-# images, in isos/ (or NOLF2_ISOS=<dir>): the two discs of the European
+# images, in isos/ (or NOLF2SRC_ISOS=<dir>): the two discs of the European
 # release and the 1.3 update's installer, from which `make retail`, which
 # every build runs first, installs the retail game once, and the CD of the
 # LithTech Jupiter SDK, whose source ServerDir.dll is built from (`make
@@ -34,22 +34,23 @@ JOBS ?=
 TEST_GAME ?= out/nolf2-legacy-release
 TEST_NAME = $(if $(filter out/nolf2-legacy-release,$(TEST_GAME:%/=%)),test,test-$(notdir $(TEST_GAME:%/=%)))
 
-# Your images, if they are not in isos/: NOLF2_ISOS=<directory> (mounted
+# Your images, if they are not in isos/: NOLF2SRC_ISOS=<directory> (mounted
 # read-only). NODISCS=1: build without the retail game and the SDK, any
 # variant (`make ci`; build/all.sh): into out/<name>-nodiscs/, which does not
 # play, and out/<name>-public.tar.gz, which installs from your disc images.
-# NOLF2_MAC_DIR=<directory>: the Mac release, for development only (make
-# shell mounts it).
-NOLF2_ISOS ?=
-NOLF2_MAC_DIR ?=
+# NOLF2SRC_MAC_DIR=<directory>: the Mac release, for development only (make
+# shell mounts it at /mac, and gives it to ext/tools/macho.py and
+# macinventory.py as NOLF2SRC_MAC, the name they read).
+NOLF2SRC_ISOS ?=
+NOLF2SRC_MAC_DIR ?=
 NODISCS ?=
-ISO_MOUNT := $(if $(NOLF2_ISOS),-v $(abspath $(NOLF2_ISOS)):/isos:ro -e NOLF2_ISOS=/isos)
-MAC_MOUNT := $(if $(NOLF2_MAC_DIR),-v $(abspath $(NOLF2_MAC_DIR)):/mac:ro -e NOLF2_MAC_DIR=/mac)
+ISO_MOUNT := $(if $(NOLF2SRC_ISOS),-v $(abspath $(NOLF2SRC_ISOS)):/isos:ro -e NOLF2SRC_ISOS=/isos)
+MAC_MOUNT := $(if $(NOLF2SRC_MAC_DIR),-v $(abspath $(NOLF2SRC_MAC_DIR)):/mac:ro -e NOLF2SRC_MAC_DIR=/mac -e NOLF2SRC_MAC=/mac)
 
 DOCKER_RUN = docker run --rm --init --name $(CONTAINER) \
 	-u $(shell id -u):$(shell id -g) -e HOME=/tmp/home $(if $(JOBS),-e NOLF2SRC_JOBS=$(JOBS)) \
-	$(if $(NOLF2_ARCHIVES),-e NOLF2_ARCHIVES="$(NOLF2_ARCHIVES)") \
-	$(if $(filter 1,$(NODISCS)),-e NOLF2_NODISCS=1) \
+	$(if $(NOLF2SRC_ARCHIVES),-e NOLF2SRC_ARCHIVES="$(NOLF2SRC_ARCHIVES)") \
+	$(if $(filter 1,$(NODISCS)),-e NOLF2SRC_NODISCS=1) \
 	-v $(CURDIR):/repo -w /repo $(ISO_MOUNT) $(IMAGE)
 
 TOOLCHAIN_FILES = ext/toolchains/msvc-6.00-8966/BIN/cl.exe ext/toolchains/msvc-6.00-9782/Common/MSDev98/Bin/RC.EXE \
@@ -99,8 +100,8 @@ help:
 	@echo "make distclean  clean, and remove the docker image too"
 	@echo
 	@echo "Variables: JOBS=<n> (parallel compiles; default one per CPU)"
-	@echo "           NOLF2_ARCHIVES=\"private public\" (the archives build/package.sh writes)"
-	@echo "           NOLF2_ISOS=<dir> (your images, if not in isos/), NODISCS=1 (without"
+	@echo "           NOLF2SRC_ARCHIVES=\"private public\" (the archives build/package.sh writes)"
+	@echo "           NOLF2SRC_ISOS=<dir> (your images, if not in isos/), NODISCS=1 (without"
 	@echo "           them: out/<name>-nodiscs/, which does not play, and out/<name>-public.tar.gz)"
 	@echo "           IMAGE_BUILD=0 (use the docker image as it is, as CI does)"
 	@echo "           COMPLETE=1, COVERED=1, ACCEPT_LOSSES=1 (progress/README.md)"
@@ -130,7 +131,7 @@ endif
 	@echo "== docker image $(IMAGE) ready"
 
 # The retail game the build takes its data from (build/retail.sh): installed
-# from your images (isos/, or NOLF2_ISOS) by build/discs.py the first time,
+# from your images (isos/, or NOLF2SRC_ISOS) by build/discs.py the first time,
 # checked against build/retail-files.txt every time. Nothing with NODISCS=1.
 retail: check-tools image
 ifeq ($(NODISCS),1)

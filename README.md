@@ -71,7 +71,7 @@ You need Linux with Docker, the submodules, and your own images:
    `MapPack001.rez` and `MapPack002.rez`; `ext/ffmpeg` is the modern build's
    Bink player's decoder.
 2. Put your images in `isos/` (a hard link is good: `ln <image> isos/`), or
-   set `NOLF2_ISOS=<directory>`: the two discs of the European release (a
+   set `NOLF2SRC_ISOS=<directory>`: the two discs of the European release (a
    `.iso`, a `.bin` with its `.cue`, or a `.zip` of one), the 1.3 update's
    installer (`nolf2-update_1x3.exe`), and the CD of the LithTech Jupiter
    SDK (build 51), whose source `ServerDir.dll` is built from. `make

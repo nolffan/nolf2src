@@ -30,7 +30,7 @@ parts of it by hand, and how the game is packaged.
   update or the SDK is in this repository, and the build fetches nothing).
   Put them in `isos/` at the root of the checkout (it is ignored by git; a
   hard link is good: `ln <image> isos/`), or name their directory with
-  `NOLF2_ISOS=<directory>`. Each file can have any name:
+  `NOLF2SRC_ISOS=<directory>`. Each file can have any name:
 
   | What | For | As |
   |---|---|---|
@@ -73,7 +73,7 @@ parts of it by hand, and how the game is packaged.
    check the installed files.
 4. Runs `build/all.sh` in a throwaway container (`--rm --init`, named
    `nolf2src-build`), as your user, with the checkout mounted at `/repo`
-   (and `NOLF2_ISOS`, read-only, at `/isos`).
+   (and `NOLF2SRC_ISOS`, read-only, at `/isos`).
 
 `build/all.sh` then:
 
@@ -268,15 +268,15 @@ the player unpacks the new release over the installed game, does not run
 the installer with the images again, and runs it with `--verify`
 (`INSTALL.md`).
 
-`NOLF2_ARCHIVES` says which archives to write (default `private public`):
-`make NOLF2_ARCHIVES=public` (or any variant target) writes only the
+`NOLF2SRC_ARCHIVES` says which archives to write (default `private public`):
+`make NOLF2SRC_ARCHIVES=public` (or any variant target) writes only the
 public one. `IMAGE_BUILD=0` makes the targets use the docker image as it
 is instead of building it.
 
 ### GitHub Actions
 
 `.github/workflows/ci.yml` builds the release game and all three variants
-without the retail game (`make NODISCS=1 <target>`, `NOLF2_ARCHIVES=public`)
+without the retail game (`make NODISCS=1 <target>`, `NOLF2SRC_ARCHIVES=public`)
 on every push to `master`, every pull request and on demand, each in a job
 of its own named for its variant (`nolf2-legacy-release`,
 `nolf2-legacy-debug`, `nolf2-modern-release`, `nolf2-modern-debug`), all
@@ -306,7 +306,7 @@ can be reproduced locally:
 
 ```sh
 git submodule update --init                 # ext/tools/, ext/toolchains/, ext/lithtools/, ext/ffmpeg
-export NOLF2_ARCHIVES=public                # (CI: the image from its layer cache, IMAGE_BUILD=0)
+export NOLF2SRC_ARCHIVES=public                # (CI: the image from its layer cache, IMAGE_BUILD=0)
 make NODISCS=1 && make progress-ci
 make NODISCS=1 debug && make NODISCS=1 modern && make NODISCS=1 modern-debug
 ls out/*-public.tar.gz

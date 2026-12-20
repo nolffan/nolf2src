@@ -91,7 +91,7 @@ and the archive's SHA-256 after that). The fixed ranges of
 retail-ranges.txt are only a check here. A game directory built with the
 retail game is checked against them: the zeroed entries that each
 archive's own directory gives must be at those ranges, and the retail
-archive (out/retail/, or NOLF2_RETAIL, which build/variant.sh sets),
+archive (out/retail/, or NOLF2SRC_RETAIL, which build/variant.sh sets),
 zeroed by its directory, must give the SHA-256 of the list. Each file the
 scripts write must be in the game directory as --prepare leaves it. One
 built without the retail game (NODISCS=1: it has the file NOT-PLAYABLE.txt)
@@ -131,14 +131,14 @@ import retailextract as rx  # noqa: E402
 SCRIPTS = os.path.join(REPO, "build", "game-scripts")
 DOC = os.path.join(REPO, "docs", "INSTALL.md")
 # the retail game, as build/discs.py installs it (build/variant.sh sets
-# NOLF2_RETAIL: its tree has no out/retail/)
-RETAILDIR = os.environ.get("NOLF2_RETAIL") or os.path.join(REPO, "out", "retail", rx.RETAIL_RELEASE)
+# NOLF2SRC_RETAIL: its tree has no out/retail/)
+RETAILDIR = os.environ.get("NOLF2SRC_RETAIL") or os.path.join(REPO, "out", "retail", rx.RETAIL_RELEASE)
 TAG = "NOLF2"
 MARKER = f"__{TAG}_INSTALL_DATA__"
 CHUNK = 1 << 20
 SECTOR = 2048
 RAW_SECTOR = 2352
-NODISCS_MARK = "NOT-PLAYABLE.txt"   # build/all.sh, NOLF2_NODISCS=1
+NODISCS_MARK = "NOT-PLAYABLE.txt"   # build/all.sh, NOLF2SRC_NODISCS=1
 # The settings the game rewrites: their shipped copies in the game
 # directory (from assets/game/), and the live file each starts.
 SETTINGS = {"autoexec.cfg.retail": "autoexec.cfg",
@@ -448,7 +448,7 @@ def main():
 # parsed by it (`exit /b` comes first). The PowerShell between the markers is
 # written to a temporary .ps1 and run with -File, which passes the dropped or
 # typed paths through as they are. The mode (--prepare, --verify) goes to
-# PowerShell in NOLF2_MODE, not as an argument: -File reads an argument
+# PowerShell in NOLF2SRC_MODE, not as an argument: -File reads an argument
 # that starts with "-" as a parameter name.
 BAT_HEADER = r"""@echo off
 rem windows-install.bat -- install the game data from your NOLF2 discs.
@@ -478,23 +478,23 @@ rem folder, the 1.3 update's data): for all users when run as an
 rem administrator, else for this Windows user. The modern build's launcher
 rem needs no registry.
 setlocal
-set "NOLF2_SELF=%~f0"
-set "NOLF2_PS1=%TEMP%\nolf2-install-%RANDOM%%RANDOM%.ps1"
-set "NOLF2_MODE=install"
-if /i "%~1"=="--prepare" set "NOLF2_MODE=prepare"
-if /i "%~1"=="--verify" set "NOLF2_MODE=verify"
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$t=[IO.File]::ReadAllText($env:NOLF2_SELF); $m='#'+'__NOLF2_PS__'; $a=$t.IndexOf($m); $b=$t.IndexOf($m,$a+1); [IO.File]::WriteAllText($env:NOLF2_PS1,$t.Substring($a,$b-$a))"
+set "NOLF2SRC_SELF=%~f0"
+set "NOLF2SRC_PS1=%TEMP%\nolf2-install-%RANDOM%%RANDOM%.ps1"
+set "NOLF2SRC_MODE=install"
+if /i "%~1"=="--prepare" set "NOLF2SRC_MODE=prepare"
+if /i "%~1"=="--verify" set "NOLF2SRC_MODE=verify"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$t=[IO.File]::ReadAllText($env:NOLF2SRC_SELF); $m='#'+'__NOLF2_PS__'; $a=$t.IndexOf($m); $b=$t.IndexOf($m,$a+1); [IO.File]::WriteAllText($env:NOLF2SRC_PS1,$t.Substring($a,$b-$a))"
 if errorlevel 1 goto failed
-if not "%NOLF2_MODE%"=="install" goto mode
-powershell -NoProfile -ExecutionPolicy Bypass -File "%NOLF2_PS1%" "%~f0" %*
+if not "%NOLF2SRC_MODE%"=="install" goto mode
+powershell -NoProfile -ExecutionPolicy Bypass -File "%NOLF2SRC_PS1%" "%~f0" %*
 goto ran
 :mode
-powershell -NoProfile -ExecutionPolicy Bypass -File "%NOLF2_PS1%" "%~f0"
+powershell -NoProfile -ExecutionPolicy Bypass -File "%NOLF2SRC_PS1%" "%~f0"
 :ran
-set "NOLF2_RC=%errorlevel%"
-del "%NOLF2_PS1%" 2>nul
+set "NOLF2SRC_RC=%errorlevel%"
+del "%NOLF2SRC_PS1%" 2>nul
 pause
-exit /b %NOLF2_RC%
+exit /b %NOLF2SRC_RC%
 :failed
 echo Could not start PowerShell.
 pause

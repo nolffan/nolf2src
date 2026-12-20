@@ -23,7 +23,7 @@
 #   modern   NOLF2SRC_MODERN: the modern build's fixes and features
 #            (docs/MODERN.md). Compile + /D NOLF2SRC_MODERN, resource scripts
 #            + /d NOLF2SRC_MODERN. And open-source middleware in place of
-#            RAD's (NOLF2_MIDDLEWARE=open, build/ext.sh): our Bink player
+#            RAD's (NOLF2SRC_MIDDLEWARE=open, build/ext.sh): our Bink player
 #            on FFmpeg, built from src/modern/binkw32/ and the ext/ffmpeg
 #            submodule into out/ext/ (shared by both modern variants); the
 #            movies play.
@@ -45,7 +45,7 @@
 # out/<name>-private.tar.gz and -public.tar.gz, like the release build's
 # (build/package.sh).
 #
-# NOLF2_NODISCS=1 (make NODISCS=1 <variant>): without the retail game and
+# NOLF2SRC_NODISCS=1 (make NODISCS=1 <variant>): without the retail game and
 # the SDK, as build/all.sh says. The game directory is then
 # out/<name>-nodiscs/, which does not play, and only
 # out/<name>-public.tar.gz is made.
@@ -98,15 +98,15 @@ export NOLF2SRC_CFLAGS="$CFLAGS"
 export NOLF2SRC_LDFLAGS="$LDFLAGS"
 export NOLF2SRC_RCFLAGS="$RCFLAGS"
 GAMEDIR="out/$NAME"
-[ "${NOLF2_NODISCS:-0}" = 1 ] && GAMEDIR="out/$NAME-nodiscs"
-export NOLF2_GAME_OUT="$REPO/$GAMEDIR"
+[ "${NOLF2SRC_NODISCS:-0}" = 1 ] && GAMEDIR="out/$NAME-nodiscs"
+export NOLF2SRC_GAME_OUT="$REPO/$GAMEDIR"
 # the retail game and the SDK this checkout installed (build/retail.sh,
 # build/jupiter.sh), not the tree's
 source "$REPO/build/retail.sh"
 source "$REPO/build/jupiter.sh"
-export NOLF2_RETAIL="$(retail_root)" NOLF2_SDK="$(jupiter_root)"
-export NOLF2_PACKAGE=0
-case "$VARIANT" in modern*) export NOLF2_MIDDLEWARE=open NOLF2_EXT_OUT="$REPO/out/ext" ;; esac
+export NOLF2SRC_RETAIL="$(retail_root)" NOLF2SRC_SDK="$(jupiter_root)"
+export NOLF2SRC_PACKAGE=0
+case "$VARIANT" in modern*) export NOLF2SRC_MIDDLEWARE=open NOLF2SRC_EXT_OUT="$REPO/out/ext" ;; esac
 bash "$TREE/build/all.sh"
 
 case "$VARIANT" in *debug)
@@ -115,23 +115,23 @@ case "$VARIANT" in *debug)
     # MANIFEST.txt has `built <source>\t<installed path>` for every binary we
     # built; its .pdb is the link output's name with .pdb, and the debugger
     # looks for it by that name in the binary's own directory.
-    grep '^built ' "$NOLF2_GAME_OUT/MANIFEST.txt" | sort -u |
+    grep '^built ' "$NOLF2SRC_GAME_OUT/MANIFEST.txt" | sort -u |
     while IFS=$'\t' read -r src dest; do
         src="${src#built }"
         pdb="$TREE/${src%.*}.pdb"
         if [ -f "$pdb" ]; then
-            cp "$pdb" "$NOLF2_GAME_OUT/$(dirname "$dest")/"
+            cp "$pdb" "$NOLF2SRC_GAME_OUT/$(dirname "$dest")/"
             echo "   $(dirname "$dest")/$(basename "$pdb")"
         else
             echo "   (no .pdb for $dest)"
         fi
         # the linker's map, for addresses no .pdb names (see nolf2src_crash.h)
         map="$TREE/${src%.*}.map"
-        [ -f "$map" ] && cp "$map" "$NOLF2_GAME_OUT/$(dirname "$dest")/"
+        [ -f "$map" ] && cp "$map" "$NOLF2SRC_GAME_OUT/$(dirname "$dest")/"
     done ;;
 esac
 echo
-if [ "${NOLF2_NODISCS:-0}" = 1 ]; then
+if [ "${NOLF2SRC_NODISCS:-0}" = 1 ]; then
     echo "== package: $GAMEDIR/ -> out/$NAME-public.tar.gz (no private archive without the retail game)"
     bash "$TREE/build/package.sh" "$GAMEDIR" "$NAME"
     echo "== done: $GAMEDIR/ -- built without the retail game, it does not play (NOT-PLAYABLE.txt);"

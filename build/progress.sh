@@ -31,7 +31,7 @@
 #           fails if a function, a resource, a constant, a string, a vtable
 #           or a call recorded there is no longer what it was. It compiles
 #           nothing and finds no new match (only `update` records one). A
-#           build without the retail game (build/all.sh, NOLF2_NODISCS=1) is
+#           build without the retail game (build/all.sh, NOLF2SRC_NODISCS=1) is
 #           checked whole: its art is the committed retail art (assets/art/)
 #   both    then ext/tools/datacheck.py: the text in our images' data against the
 #           retail images'; fails on a difference progress/data-known.txt
