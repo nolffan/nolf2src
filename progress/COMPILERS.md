@@ -4,9 +4,9 @@ Every retail PE carries a Rich header -- a linker-written inventory of the
 tool builds that produced its objects, as (tool id, build, object count)
 triples -- and every object the Microsoft compilers emit carries the same
 pair in its `@comp.id` symbol. This file maps each retail binary to the
-compiler and flags that built it, with the evidence. The toolchains
-themselves, and NOLF's own map, are in `ext/toolchains/README.md` and
-`ext/toolchains/COMPILERS.md` (the shared submodule).
+compiler and flags that built it, with the evidence. The table of the
+toolchain trees is `ext/toolchains/README.md` (the shared submodule). NOLF's
+own map is nolfsrc's `progress/COMPILERS.md`.
 
 ```sh
 python3 ext/tools/richhdr.py out/reference/*.exe out/reference/*.dll   # the inventories

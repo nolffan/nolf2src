@@ -313,7 +313,7 @@ transform, sound server) → ltmem (0x10048a10) → rezmgr (0x1004a8e0) → msvc
   `server_interface.cpp` and `ltthread.cpp`, compiled a second time without the client, renderer and UI.
 * **Not the code.** The same functions compile differently. Of the dll's functions of 6+ instructions, only 7.1% of instructions are
   verbatim in the exe; of the exe's, 2.1% are in the dll. This fits `/O1`-ish for the dll (178 of 1,694
-  call targets 16-aligned) and `/O2` for the exe, as `COMPILERS.md` says. It is the same situation as NOLF1, where
+  call targets 16-aligned) and `/O2` for the exe, as `progress/COMPILERS.md` says. It is the same situation as NOLF1, where
   `lithtech.exe` recompiled about 40 of `server/*.cpp`: a function proven in one image still has to be matched in the other
   with that image's flags.
 * The dll links no D3DX, no STLport-throwing code beyond the same 4 exception types, no renderer and no UI. Its static libraries

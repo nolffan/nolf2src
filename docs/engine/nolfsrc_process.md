@@ -21,7 +21,7 @@ directory:
    squashed commit, "First blood" (2215e97). The 128 later commits that touch `src/engine` add
    only about 3.8k net lines: closing nears, placing functions and fixing pairings. The
    process is therefore recorded in `guides/` (13 guides), `progress/README.md`,
-   `ext/toolchains/COMPILERS.md` and the long banner comments in each source file.
+   `progress/COMPILERS.md` and the long banner comments in each source file.
 2. **For NOLF2 (Jupiter), the F.E.A.R. tree is the right seed almost everywhere. nolfsrc's
    engine source is not.** The evidence:
    - NOLF2's SDK headers are line-for-line the F.E.A.R. tree's for `iltmessage.h`,
@@ -79,7 +79,7 @@ directory:
 
 ### 1.2 Order of work
 
-Reconstructed from the guides, `COMPILERS.md`, the file banners and the commits after the squash:
+Reconstructed from the guides, nolfsrc's `progress/COMPILERS.md`, the file banners and the commits after the squash:
 
 1. **Toolchain identification.** Read the Rich header (`richhdr.py`) and `@comp.id`
    (`compid.py`). The findings: cl 12.00.8447 for `server.dll`, `lithtech.exe` and the
@@ -458,7 +458,7 @@ they compile.
   `NO_PRAGMA_LIBS`;
 - both: `_FINAL` (snddrv proved `_FINAL` is set in the Final build).
 
-**Flags** (starting point, from COMPILERS.md):
+**Flags** (starting point, from nolfsrc's `progress/COMPILERS.md`):
 
 - `Lithtech.exe`: `/MD /W3 /GX /O2` with cl 8966; it imports `msvcp60.dll`, so MS STL is
   used, not only STLport;
