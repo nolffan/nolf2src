@@ -5066,11 +5066,12 @@ void CInterfaceMgr::UpdateLetterBox()
  	g_pLTClient->ScaleSurfaceToSurfaceTransparent(hScreen, m_hLetterBoxSurface,
 	   &rcDest, &rcSrc, hTransColor);
 #ifdef NOLF2SRC_MODERN
-	// MODERN.md M-G36: with Cinematics43 set, a wide screen shows the
+	// MODERN.md M-G36: with RestrictCinematicsTo4x3 set (nolfsrc's name;
+	// a config from before it has Cinematics43), a wide screen shows the
 	// cutscenes as they were framed, in the centred 4:3 area (M-E1 widened
 	// the view): cover the sides too.
 	int nSide = (int)g_pInterfaceResMgr->GetXOffset();
-	if (nSide > 0 && GetConsoleInt("Cinematics43",0))
+	if (nSide > 0 && GetConsoleInt("RestrictCinematicsTo4x3",GetConsoleInt("Cinematics43",0)))
 	{
 		rcDest.Init(0, nBorderSize, nSide, dwHeight - nBorderSize);
 		g_pLTClient->ScaleSurfaceToSurfaceTransparent(hScreen, m_hLetterBoxSurface,

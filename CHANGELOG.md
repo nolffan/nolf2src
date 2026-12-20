@@ -10,6 +10,8 @@ covers each change in detail, under its item number (M-E1, M-G2 and so on).
 
 ## Unreleased
 
+- **"4:3 cinematics" is now `RestrictCinematicsTo4x3`**, the name nolfsrc
+  uses. A config with only the old `Cinematics43` keeps its value. (M-G36)
 - **The space suit's visor and the binoculars fill a wide screen.** On
   screens wider than 4:3 the world showed beside them, in play and in
   cutscenes. (M-G93)

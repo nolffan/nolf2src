@@ -94,7 +94,7 @@ the variable exists, or does something, only in the modern build.
 | `RunInBackground` | 0 | In a window: 1 lets the game play on when its window loses the focus, instead of pausing. Display: "Run in background". |
 | `FovY`, `FovX` | 78, 90 | The camera's vertical and horizontal angles, in degrees (retail variables). Display: "Field of view" sets `FovY` (50 to 100) and `FovX` with retail's shape (90 by 78); the modern build widens the horizontal angle further for a screen wider than 4:3. |
 | `AntiAliasFSOverSample` | 0 | Multisample antialiasing, samples per pixel (retail renderer variable, now in a window too); fewer if the card has not that many. Read when the renderer starts. Display: "Anti-aliasing" (off, 2x, 4x, 8x; a change restarts the renderer). |
-| `Cinematics43` | 0 | On a wide screen, 1 covers the sides beyond the centred 4:3 area while the cutscene letterbox is up. Display: "4:3 cinematics". |
+| `RestrictCinematicsTo4x3` | 0 | On a wide screen, 1 covers the sides beyond the centred 4:3 area while the cutscene letterbox is up. Display: "4:3 cinematics". The name is nolfsrc's. Before, it was `Cinematics43`: a config that has only the old name still gives its value. |
 | `Anisotropic` | 0 | Anisotropic filtering, now as a degree: 0, 2, 4, 8 or 16 (held to the card's most). Performance screen: "Anisotropic filtering" (Off, 2x, 4x, 8x, 16x). Retail's "On" wrote 1, no better than bilinear. |
 | `PadLookSpeed` | 1 | Controller: the right stick's turn rate, times 180 degrees a second across and 120 up and down. Controller screen: "Look speed" (0.25 to 3). |
 | `PadInvertY` | 0 | Controller: 1 makes the right stick's up look down. Controller screen: "Invert look". |

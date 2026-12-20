@@ -889,7 +889,7 @@ void CScreenDisplay::ModernReadOptions()
 	if (m_pResolutionCtrl)
 		m_pResolutionCtrl->Enable(m_nModernWindowMode != kModernBorderless);
 	m_bModernRunInBackground = (GetConsoleInt("RunInBackground",0) != 0);
-	m_bModernCinematics43 = (GetConsoleInt("Cinematics43",0) != 0);
+	m_bModernCinematics43 = (GetConsoleInt("RestrictCinematicsTo4x3",GetConsoleInt("Cinematics43",0)) != 0);
 
 	m_nModernFovY = (int)(GetConsoleFloat("FovY",78.0f) + 0.5f);
 	m_nModernFovY = LTCLAMP(m_nModernFovY,kModernFovYMin,kModernFovYMax);
@@ -965,7 +965,7 @@ bool CScreenDisplay::ModernPrepareWindowMode(CUserProfile *pProfile)
 void CScreenDisplay::ModernApplyOptions(bool bNewWindow)
 {
 	WriteConsoleInt("RunInBackground",m_bModernRunInBackground ? 1 : 0);
-	WriteConsoleInt("Cinematics43",m_bModernCinematics43 ? 1 : 0);
+	WriteConsoleInt("RestrictCinematicsTo4x3",m_bModernCinematics43 ? 1 : 0);
 	WriteConsoleFloat("MaxFPS",(float)kModernFrameLimits[m_nModernFrameLimit]);
 
 	// The horizontal angle keeps retail's shape (90 by 78: the tangents'
