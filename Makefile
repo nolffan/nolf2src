@@ -40,12 +40,12 @@ TEST_NAME = $(if $(filter out/nolf2-legacy-release,$(TEST_GAME:%/=%)),test,test-
 # play, and out/<name>-public.tar.gz, which installs from your disc images.
 # NOLF2SRC_MAC_DIR=<directory>: the Mac release, for development only (make
 # shell mounts it at /mac, and gives it to ext/tools/macho.py and
-# macinventory.py as NOLF2SRC_MAC, the name they read).
+# macinventory.py as NOLF2SRC_MAC_DIR=/mac).
 NOLF2SRC_ISOS ?=
 NOLF2SRC_MAC_DIR ?=
 NODISCS ?=
 ISO_MOUNT := $(if $(NOLF2SRC_ISOS),-v $(abspath $(NOLF2SRC_ISOS)):/isos:ro -e NOLF2SRC_ISOS=/isos)
-MAC_MOUNT := $(if $(NOLF2SRC_MAC_DIR),-v $(abspath $(NOLF2SRC_MAC_DIR)):/mac:ro -e NOLF2SRC_MAC_DIR=/mac -e NOLF2SRC_MAC=/mac)
+MAC_MOUNT := $(if $(NOLF2SRC_MAC_DIR),-v $(abspath $(NOLF2SRC_MAC_DIR)):/mac:ro -e NOLF2SRC_MAC_DIR=/mac)
 
 DOCKER_RUN = docker run --rm --init --name $(CONTAINER) \
 	-u $(shell id -u):$(shell id -g) -e HOME=/tmp/home $(if $(JOBS),-e NOLF2SRC_JOBS=$(JOBS)) \

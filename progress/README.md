@@ -26,14 +26,14 @@ is the whole game.
 
 | Binary | | Byte-identical functions | Byte-identical code | | Unwritten | Unplaced |
 |---|---|--:|--:|---|--:|--:|
-| `Lithtech.exe` | the engine | 6,264 / 6,796 | 1,284,661 / 1,344,498 bytes | `███████████████████░` 95.5% | 16 | 24 |
-| `server.dll` | the engine's server | 3,034 / 3,456 | 303,316 / 310,109 bytes | `███████████████████░` 97.8% | 10 | 3 |
-| `ServerDir.dll` | the server directory (WON Titan) | 454 / 492 | 88,639 / 89,212 bytes | `███████████████████░` 99.3% | 1 | 0 |
+| `Lithtech.exe` | the engine | 6,349 / 6,791 | 1,290,958 / 1,344,498 bytes | `███████████████████░` 96.0% | 4 | 27 |
+| `server.dll` | the engine's server | 3,131 / 3,460 | 305,476 / 310,281 bytes | `███████████████████░` 98.4% | 2 | 3 |
+| `ServerDir.dll` | the server directory (WON Titan) | 457 / 492 | 88,817 / 89,212 bytes | `███████████████████░` 99.5% | 0 | 0 |
 | `snddrv.dll` | the sound driver | 209 / 236 | 35,171 / 35,599 bytes | `███████████████████░` 98.7% | 0 | 0 |
-| `NOLF2.exe` | the launcher | 319 / 413 | 48,691 / 49,908 bytes | `███████████████████░` 97.5% | 13 | 0 |
-| `NOLF2Srv.exe` | the dedicated server | 547 / 595 | 85,709 / 87,238 bytes | `███████████████████░` 98.2% | 4 | 0 |
-| `CShell.dll` | the game: client | 6,380 / 7,212 | 1,303,200 / 1,325,986 bytes | `███████████████████░` 98.2% | 32 | 0 |
-| `Object.lto` | the game: server objects | 11,800 / 13,213 | 1,871,423 / 1,909,074 bytes | `███████████████████░` 98.0% | 72 | 1 |
+| `NOLF2.exe` | the launcher | 332 / 413 | 49,275 / 49,908 bytes | `███████████████████░` 98.7% | 0 | 0 |
+| `NOLF2Srv.exe` | the dedicated server | 555 / 595 | 86,272 / 87,238 bytes | `███████████████████░` 98.8% | 0 | 0 |
+| `CShell.dll` | the game: client | 6,553 / 7,208 | 1,315,161 / 1,325,986 bytes | `███████████████████░` 99.1% | 1 | 0 |
+| `Object.lto` | the game: server objects | 12,067 / 13,208 | 1,887,865 / 1,909,074 bytes | `███████████████████░` 98.8% | 4 | 1 |
 | `ClientFx.fxd` | the game: client effects | 499 / 499 | 120,975 / 120,975 bytes | `████████████████████` 100.0% | 0 | 0 |
 | `ltmsg.dll` | the engine's messages, not in the total | 5 / 5 resources | 2,054 / 2,054 bytes | `████████████████████` 100.0% | 0 | -- |
 | `CRes.dll` | the game's client resources, not in the total | 484 / 484 resources | 622,940 / 622,940 bytes | `████████████████████` 100.0% | 0 | -- |
@@ -42,7 +42,7 @@ is the whole game.
 | `server.dll:rsrc` | the engine's server's resources, not in the total | 2 / 2 resources | 760 / 760 bytes | `████████████████████` 100.0% | 0 | -- |
 | `NOLF2.exe:rsrc` | the launcher's resources, not in the total | 112 / 112 resources | 4,963,404 / 4,963,404 bytes | `████████████████████` 100.0% | 0 | -- |
 | `NOLF2Srv.exe:rsrc` | the dedicated server's resources, not in the total | 17 / 17 resources | 936,722 / 936,722 bytes | `████████████████████` 100.0% | 0 | -- |
-| **All** | | **29,506 / 32,912** | **5,141,785 / 5,272,599 bytes** | `███████████████████░` **97.5%** | **148** | **28** |
+| **All** | | **30,152 / 32,902** | **5,179,970 / 5,272,771 bytes** | `███████████████████░` **98.2%** | **11** | **31** |
 <!-- progress:end -->
 
 Every function in that table is recorded in `identical.txt`, and

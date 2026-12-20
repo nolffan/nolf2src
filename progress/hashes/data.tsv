@@ -1,7 +1,7 @@
-## The text in the retail images' data, as hashes, for tools/datacheck.py's
-## check without them (`datacheck.py ci`; written by `datacheck.py update
-## --hashes`). No retail text: the SHA-256 of each string (Latin-1), and how
-## many times the image holds it.
+## The text in the retail images' data, as hashes, for
+## ext/tools/datacheck.py's check without them (`datacheck.py ci`; written
+## by `datacheck.py update --hashes`). No retail text: the SHA-256 of each
+## string (Latin-1), and how many times the image holds it.
 ## <image> <SHA-256> <count>
 Lithtech.exe	00200509a01dd691ee3c84cea31d9115bae25b33f0c490a940da5ce941e0ebad	1
 Lithtech.exe	002c7c68468b4f550fbaa7fb8588155c58f8b5760fde69b3fe1773ae2a197ba2	1
