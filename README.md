@@ -113,6 +113,17 @@ unpacking. `docs/BUILDING.md` ("Archives: private and public") tells more.
 `make modern` also needs the `ext/ffmpeg` submodule (FFmpeg, pinned to a
 release; `git submodule update --init ext/ffmpeg`): `build/ext.sh` builds
 the modern build's `binkw32.dll` on it, with Zig (in the build image).
+
+`build/build.mk` builds Monolith's workspace as Developer Studio would:
+`ext/tools/dsp2mk.py` reads `TO2.dsw` and the project files and writes the
+rules, compile for compile. [`docs/BUILDING.md`](docs/BUILDING.md)
+describes the build step by step.
+
+## Play
+
+See [`docs/INSTALL.md`](docs/INSTALL.md). What the modern build changes is
+listed in [`CHANGELOG.md`](CHANGELOG.md).
+
 Each game directory has `linux-run.sh`, which starts the game with the
 host's Wine through `NOLF2.exe`. Modern builds start immediately with the
 launcher's saved settings and wait until `Lithtech.exe` exits; open
@@ -123,10 +134,19 @@ options). `linux-server.sh` runs the dedicated server `NOLF2Srv.exe`
 (under `xvfb-run` without a display; `docs/INSTALL.md`, "A dedicated
 server").
 
-`build/build.mk` builds Monolith's workspace as Developer Studio would:
-`ext/tools/dsp2mk.py` reads `TO2.dsw` and the project files and writes the
-rules, compile for compile. [`docs/BUILDING.md`](docs/BUILDING.md)
-describes the build step by step.
+## Contributing
+
+The remaining work is functions that are written but not yet byte-identical,
+and functions not written yet. [`guides/`](guides/README.md) explains the
+method, from reading the retail machine code to the compiler quirks that
+decide the last few bytes. `make progress` (after `make`) shows where things
+stand, and fails on a change that breaks a function that matched before.
+The CI has no retail game: it builds the four variants and their public
+archives without it, and checks the legacy release build against the
+hashes that `make progress-update` records
+(`make ci`; see `progress/README.md` and `docs/BUILDING.md`, "Without the
+retail game: NODISCS=1"). It cannot find new matches, so run
+`make progress-update` with your images before you send a change.
 
 ## Credits
 
