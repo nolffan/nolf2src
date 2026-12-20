@@ -32,67 +32,69 @@ NOLF2 no longer has are listed at the end, so nobody looks again.
 
 **Fixed so far** (in the modern build):
 
-* [The launcher starts a dedicated server that does not exist](#the-launcher-starts-a-dedicated-server-that-does-not-exist)
-* [The launcher and the game open the machine's registry key for writing just to read it](#the-launcher-and-the-game-open-the-machines-registry-key-for-writing-just-to-read-it)
-* [A step in a client effect's colour keys sets alpha from red, and red not at all](#a-step-in-a-client-effects-colour-keys-sets-alpha-from-red-and-red-not-at-all)
-* [Unique player names are not unique](#unique-player-names-are-not-unique)
-* [`CString::Left` leaves the length of the whole string](#cstringleft-leaves-the-length-of-the-whole-string)
-* [Level particle systems stop emitting at high frame rates](#level-particle-systems-stop-emitting-at-high-frame-rates)
-* [Above 100 frames a second the AIs slow down](#above-100-frames-a-second-the-ais-slow-down)
-* [The player walks slower, and crouches slower still, at high frame rates](#the-player-walks-slower-and-crouches-slower-still-at-high-frame-rates)
-* [Aim, fire sparks and debris change with the frame rate](#aim-fire-sparks-and-debris-change-with-the-frame-rate)
-* [Out of the water, the player floats lower and jumps lower at high frame rates](#out-of-the-water-the-player-floats-lower-and-jumps-lower-at-high-frame-rates)
-* [The server list reselects the wrong row](#the-server-list-reselects-the-wrong-row)
-* [The attached-camera animation clamp skips ten frames](#the-attached-camera-animation-clamp-skips-ten-frames)
-* [Mouse look overshoots, unevenly, and more at high frame rates](#mouse-look-overshoots-unevenly-and-more-at-high-frame-rates)
-* [`CLTTransform::Inverse` returns its input](#clttransforminverse-returns-its-input)
-* [The multiplayer timer runs on while paused](#the-multiplayer-timer-runs-on-while-paused)
-* [`StopSecondary` and `StopMotif` can loop for ever](#stopsecondary-and-stopmotif-can-loop-for-ever)
-* [`FACEOBJECT` normalises a zero vector](#faceobject-normalises-a-zero-vector)
-* [`Body::FaceDir` and `FacePos` test for zero before flattening](#bodyfacedir-and-facepos-test-for-zero-before-flattening)
-* [An AI backing away from an obstacle faces its own position](#an-ai-backing-away-from-an-obstacle-faces-its-own-position)
-* [A keyframer aligned to its path normalises a zero move](#a-keyframer-aligned-to-its-path-normalises-a-zero-move)
-* [`CMusicMgr::SetMood` reads before its level table](#cmusicmgrsetmood-reads-before-its-level-table)
-* [`ci_GetLightRadius` and `ci_SetLightRadius` do not check the handle](#ci_getlightradius-and-ci_setlightradius-do-not-check-the-handle)
-* [`cis_GetSurfaceDims` writes through unchecked pointers](#cis_getsurfacedims-writes-through-unchecked-pointers)
-* [The console's `ShowVersionInfo` calls a null function](#the-consoles-showversioninfo-calls-a-null-function)
-* [The console print writes one past its buffer](#the-console-print-writes-one-past-its-buffer)
-* [The launcher's own path can overrun a buffer](#the-launchers-own-path-can-overrun-a-buffer)
-* [Lip-sync keyframes go out of step when a bone is skipped](#lip-sync-keyframes-go-out-of-step-when-a-bone-is-skipped)
-* [Player names and chat are used as printf format strings](#player-names-and-chat-are-used-as-printf-format-strings)
-* [A chat line overruns a stack buffer](#a-chat-line-overruns-a-stack-buffer)
-* [`HandleAddGoal` appends without a bound](#handleaddgoal-appends-without-a-bound)
-* [The server obeys debugging and single-player messages from any client](#the-server-obeys-debugging-and-single-player-messages-from-any-client)
-* [A client's skill levels index past the skill tables](#a-clients-skill-levels-index-past-the-skill-tables)
-* [`streamsim_Open` leaks the file when the stream cannot be allocated](#streamsim_open-leaks-the-file-when-the-stream-cannot-be-allocated)
-* [The launcher never closes its find handles](#the-launcher-never-closes-its-find-handles)
-* [Error messages that name the wrong function](#error-messages-that-name-the-wrong-function) (the client's)
-* [`InitLevel`'s trace misspells a parameter](#initlevels-trace-misspells-a-parameter)
-* [A gamepad's buttons are bound by their instance number](#a-gamepads-buttons-are-bound-by-their-instance-number)
-* [The console's keys test Ctrl whatever key they ask about](#the-consoles-keys-test-ctrl-whatever-key-they-ask-about)
-* [The dedicated server's console drops or holds back what is printed while no world runs](#the-dedicated-servers-console-drops-or-holds-back-what-is-printed-while-no-world-runs)
-* [The dedicated server counts unique players with a broken comparison](#the-dedicated-server-counts-unique-players-with-a-broken-comparison)
-* [When the engine stops the dedicated server, its error is lost and a deleted lock is taken](#when-the-engine-stops-the-dedicated-server-its-error-is-lost-and-a-deleted-lock-is-taken)
-* [The dedicated server's console line can lose its terminator](#the-dedicated-servers-console-line-can-lose-its-terminator)
-* [The dedicated server prints its operator's command as a format](#the-dedicated-server-prints-its-operators-command-as-a-format)
-* [`ILTModel::GetNodeName` reads one past the node list](#iltmodelgetnodename-reads-one-past-the-node-list)
-* [`trk_ScanToKeyFrame` divides by the last keyframe's time](#trk_scantokeyframe-divides-by-the-last-keyframes-time)
-* [An empty sprite file divides by zero, and a sprite that fails to load is unlinked from no list](#an-empty-sprite-file-divides-by-zero-and-a-sprite-that-fails-to-load-is-unlinked-from-no-list)
-* [`LTObject::Clear` leaves the standing-on link untied](#ltobjectclear-leaves-the-standing-on-link-untied)
-* [An object DLL of the wrong version is freed twice](#an-object-dll-of-the-wrong-version-is-freed-twice)
-* [With no sound driver at all, the sound system is terminated through a null pointer](#with-no-sound-driver-at-all-the-sound-system-is-terminated-through-a-null-pointer)
-* [The world loader trusts a polygon's vertex count](#the-world-loader-trusts-a-polygons-vertex-count)
-* [`WriteMessage` stores a nested message's size in 16 bits](#writemessage-stores-a-nested-messages-size-in-16-bits)
-* [`CGenLTStream::WriteStream` ignores the source offset](#cgenltstreamwritestream-ignores-the-source-offset)
-* [The compressed-vector codec does not round-trip](#the-compressed-vector-codec-does-not-round-trip)
-* [The property-type guard normalises to a value that is also out of range](#the-property-type-guard-normalises-to-a-value-that-is-also-out-of-range)
-* [`ReadHStringAsString` seeks backwards, in the wrong unit](#readhstringasstring-seeks-backwards-in-the-wrong-unit)
-* [The join password and the handshake are not enforced](#the-join-password-and-the-handshake-are-not-enforced)
-* [The server keeps a client's first hello and trusts the client pointer](#the-server-keeps-a-clients-first-hello-and-trusts-the-client-pointer)
-* [`ReadHString` assumes the string is terminated](#readhstring-assumes-the-string-is-terminated)
-* [`CPacket_Read::ReadString` leaves a cut string unterminated](#cpacket_readreadstring-leaves-a-cut-string-unterminated)
-* [`CD3DDrawPrim::SetCamera` hands `SetViewport` an unset width and height](#cd3ddrawprimsetcamera-hands-setviewport-an-unset-width-and-height) (in part)
-* [Batched screen-space textured quads take every vertex's colour from the first](#batched-screen-space-textured-quads-take-every-vertexs-colour-from-the-first)
+* [The launcher starts a dedicated server that does not exist](#the-launcher-starts-a-dedicated-server-that-does-not-exist) (M-L2)
+* [The launcher and the game open the machine's registry key for writing just to read it](#the-launcher-and-the-game-open-the-machines-registry-key-for-writing-just-to-read-it) (M-L7, M-G71)
+* [`gimmemod` gives gear, and only `ewkkckmb` gives a mod](#gimmemod-gives-gear-and-only-ewkkckmb-gives-a-mod) (M-G92)
+* [The chase-view cheat works only in multiplayer](#the-chase-view-cheat-works-only-in-multiplayer) (M-G92)
+* [A step in a client effect's colour keys sets alpha from red, and red not at all](#a-step-in-a-client-effects-colour-keys-sets-alpha-from-red-and-red-not-at-all) (M-G15)
+* [Unique player names are not unique](#unique-player-names-are-not-unique) (M-G9)
+* [`CString::Left` leaves the length of the whole string](#cstringleft-leaves-the-length-of-the-whole-string) (M-G16)
+* [Level particle systems stop emitting at high frame rates](#level-particle-systems-stop-emitting-at-high-frame-rates) (M-E4)
+* [Above 100 frames a second the AIs slow down](#above-100-frames-a-second-the-ais-slow-down) (M-E4)
+* [The player walks slower, and crouches slower still, at high frame rates](#the-player-walks-slower-and-crouches-slower-still-at-high-frame-rates) (M-E4)
+* [Aim, fire sparks and debris change with the frame rate](#aim-fire-sparks-and-debris-change-with-the-frame-rate) (M-E4)
+* [Out of the water, the player floats lower and jumps lower at high frame rates](#out-of-the-water-the-player-floats-lower-and-jumps-lower-at-high-frame-rates) (M-E4)
+* [The server list reselects the wrong row](#the-server-list-reselects-the-wrong-row) (M-G26)
+* [The attached-camera animation clamp skips ten frames](#the-attached-camera-animation-clamp-skips-ten-frames) (M-G87)
+* [Mouse look overshoots, unevenly, and more at high frame rates](#mouse-look-overshoots-unevenly-and-more-at-high-frame-rates) (M-E3)
+* [`CLTTransform::Inverse` returns its input](#clttransforminverse-returns-its-input) (M-E75)
+* [The multiplayer timer runs on while paused](#the-multiplayer-timer-runs-on-while-paused) (M-G85)
+* [`StopSecondary` and `StopMotif` can loop for ever](#stopsecondary-and-stopmotif-can-loop-for-ever) (M-E7)
+* [`FACEOBJECT` normalises a zero vector](#faceobject-normalises-a-zero-vector) (M-G10)
+* [`Body::FaceDir` and `FacePos` test for zero before flattening](#bodyfacedir-and-facepos-test-for-zero-before-flattening) (M-G11)
+* [An AI backing away from an obstacle faces its own position](#an-ai-backing-away-from-an-obstacle-faces-its-own-position) (M-G12)
+* [A keyframer aligned to its path normalises a zero move](#a-keyframer-aligned-to-its-path-normalises-a-zero-move) (M-G13)
+* [`CMusicMgr::SetMood` reads before its level table](#cmusicmgrsetmood-reads-before-its-level-table) (M-G14)
+* [`ci_GetLightRadius` and `ci_SetLightRadius` do not check the handle](#ci_getlightradius-and-ci_setlightradius-do-not-check-the-handle) (M-E8)
+* [`cis_GetSurfaceDims` writes through unchecked pointers](#cis_getsurfacedims-writes-through-unchecked-pointers) (M-E8)
+* [The console's `ShowVersionInfo` calls a null function](#the-consoles-showversioninfo-calls-a-null-function) (M-E76)
+* [The console print writes one past its buffer](#the-console-print-writes-one-past-its-buffer) (M-E10)
+* [The launcher's own path can overrun a buffer](#the-launchers-own-path-can-overrun-a-buffer) (M-L3)
+* [Lip-sync keyframes go out of step when a bone is skipped](#lip-sync-keyframes-go-out-of-step-when-a-bone-is-skipped) (M-G86)
+* [Player names and chat are used as printf format strings](#player-names-and-chat-are-used-as-printf-format-strings) (M-G5, M-E40, M-G80, M-E73)
+* [A chat line overruns a stack buffer](#a-chat-line-overruns-a-stack-buffer) (M-G5, M-G80)
+* [`HandleAddGoal` appends without a bound](#handleaddgoal-appends-without-a-bound) (M-G6, M-G7)
+* [The server obeys debugging and single-player messages from any client](#the-server-obeys-debugging-and-single-player-messages-from-any-client) (M-G7)
+* [A client's skill levels index past the skill tables](#a-clients-skill-levels-index-past-the-skill-tables) (M-G8)
+* [`streamsim_Open` leaks the file when the stream cannot be allocated](#streamsim_open-leaks-the-file-when-the-stream-cannot-be-allocated) (M-E12)
+* [The launcher never closes its find handles](#the-launcher-never-closes-its-find-handles) (M-L3)
+* [Error messages that name the wrong function](#error-messages-that-name-the-wrong-function) (M-E11; the client's)
+* [`InitLevel`'s trace misspells a parameter](#initlevels-trace-misspells-a-parameter) (M-E9)
+* [A gamepad's buttons are bound by their instance number](#a-gamepads-buttons-are-bound-by-their-instance-number) (M-G63)
+* [The console's keys test Ctrl whatever key they ask about](#the-consoles-keys-test-ctrl-whatever-key-they-ask-about) (M-E5)
+* [The dedicated server's console drops or holds back what is printed while no world runs](#the-dedicated-servers-console-drops-or-holds-back-what-is-printed-while-no-world-runs) (M-G74)
+* [The dedicated server counts unique players with a broken comparison](#the-dedicated-server-counts-unique-players-with-a-broken-comparison) (M-G74)
+* [When the engine stops the dedicated server, its error is lost and a deleted lock is taken](#when-the-engine-stops-the-dedicated-server-its-error-is-lost-and-a-deleted-lock-is-taken) (M-G74)
+* [The dedicated server's console line can lose its terminator](#the-dedicated-servers-console-line-can-lose-its-terminator) (M-G5)
+* [The dedicated server prints its operator's command as a format](#the-dedicated-server-prints-its-operators-command-as-a-format) (M-G74)
+* [`ILTModel::GetNodeName` reads one past the node list](#iltmodelgetnodename-reads-one-past-the-node-list) (M-E45)
+* [`trk_ScanToKeyFrame` divides by the last keyframe's time](#trk_scantokeyframe-divides-by-the-last-keyframes-time) (M-E46)
+* [An empty sprite file divides by zero, and a sprite that fails to load is unlinked from no list](#an-empty-sprite-file-divides-by-zero-and-a-sprite-that-fails-to-load-is-unlinked-from-no-list) (M-E72)
+* [`LTObject::Clear` leaves the standing-on link untied](#ltobjectclear-leaves-the-standing-on-link-untied) (M-E47)
+* [An object DLL of the wrong version is freed twice](#an-object-dll-of-the-wrong-version-is-freed-twice) (M-E49)
+* [With no sound driver at all, the sound system is terminated through a null pointer](#with-no-sound-driver-at-all-the-sound-system-is-terminated-through-a-null-pointer) (M-E64)
+* [The world loader trusts a polygon's vertex count](#the-world-loader-trusts-a-polygons-vertex-count) (M-E51)
+* [`WriteMessage` stores a nested message's size in 16 bits](#writemessage-stores-a-nested-messages-size-in-16-bits) (M-E48)
+* [`CGenLTStream::WriteStream` ignores the source offset](#cgenltstreamwritestream-ignores-the-source-offset) (M-E52)
+* [The compressed-vector codec does not round-trip](#the-compressed-vector-codec-does-not-round-trip) (M-E54)
+* [The property-type guard normalises to a value that is also out of range](#the-property-type-guard-normalises-to-a-value-that-is-also-out-of-range) (M-E50)
+* [`ReadHStringAsString` seeks backwards, in the wrong unit](#readhstringasstring-seeks-backwards-in-the-wrong-unit) (M-E53)
+* [The join password and the handshake are not enforced](#the-join-password-and-the-handshake-are-not-enforced) (M-G81)
+* [The server keeps a client's first hello and trusts the client pointer](#the-server-keeps-a-clients-first-hello-and-trusts-the-client-pointer) (M-E41)
+* [`ReadHString` assumes the string is terminated](#readhstring-assumes-the-string-is-terminated) (M-E42)
+* [`CPacket_Read::ReadString` leaves a cut string unterminated](#cpacket_readreadstring-leaves-a-cut-string-unterminated) (M-E43)
+* [`CD3DDrawPrim::SetCamera` hands `SetViewport` an unset width and height](#cd3ddrawprimsetcamera-hands-setviewport-an-unset-width-and-height) (M-E68; in part)
+* [Batched screen-space textured quads take every vertex's colour from the first](#batched-screen-space-textured-quads-take-every-vertexs-colour-from-the-first) (M-E68)
 
 Every other entry says under its heading why it is not fixed. Most are
 left as retail on purpose: the snow volumes, sprite systems and particle
@@ -576,9 +578,9 @@ frame and use that once.
 ### `CLTTransform::Inverse` returns its input
 `0x10047c91` (server.dll) · `src/Engine/runtime/shared/src/transformlt_impl.cpp`
 
-> **FIXED in the modern build** (`NOLF2SRC_MODERN`): the inverse matrix is
-> converted back. The release build keeps the retail call. No `MODERN.md`
-> entry: nothing in the game calls it.
+> **FIXED in the modern build** (`NOLF2SRC_MODERN`, MODERN.md M-E75): the
+> inverse matrix is converted back. The release build keeps the retail
+> call. Nothing in the game calls it.
 
 It turns the transform into a matrix, inverts that into `mInverse`, and then
 converts the *original* matrix back into `inverse` (`lea -0x40(%ebp)` at
@@ -784,8 +786,9 @@ object type straight off the handle, so a null one faults.
 `0x40bfb0` (lithtech.exe) · `src/Engine/runtime/client/src/consolecommands.cpp`,
 `clientde_impl.cpp`
 
-> **FIXED in the modern build** (`NOLF2SRC_MODERN`): the two function
-> pointers are set and the command tests for them, as the fear tree has it.
+> **FIXED in the modern build** (`NOLF2SRC_MODERN`, MODERN.md M-E76): the
+> two function pointers are set and the command tests for them, as the fear
+> tree has it.
 
 `InitFunctionPointers` never sets `ILTClient::GetVersionInfoExt` or
 `GetPerformanceInfo` (`in_GetVersionInfoExt` is not even in the image), and
