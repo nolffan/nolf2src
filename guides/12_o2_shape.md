@@ -122,8 +122,7 @@ A symbol that STOPS being emitted (because every caller now expands it) makes
 those functions have no address in the shipped client at all.
 
 **Do not run a full build while someone else is editing the same tree.**
-Build per file as each edit lands, or give each worker its own worktree
-(`ext/tools/agentwt.sh`).
+Build per file as each edit lands, or give each worker its own checkout.
 
 ## The census proves the CALLEE, not the CALLERS
 

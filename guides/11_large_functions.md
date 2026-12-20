@@ -257,12 +257,12 @@ the rest of the function hangs off it.
 
 ## Two operational notes
 
-**Give each worker its own scratch directory.** Several people or agents
-working in parallel write helper files (stub headers, disassembly dumps), and
-in a shared scratch directory they collide: files change underneath a worker
+**Give each worker its own scratch directory.** Several people working in
+parallel write helper files (stub headers, disassembly dumps), and in a
+shared scratch directory they collide: files change underneath a worker
 mid-run. Give each one a directory of its own, e.g. `scratch/<addr>/`, and
 uniquely named output files. If they also need to build, give each its own
-worktree (`ext/tools/agentwt.sh`), so their objects cannot collide either.
+checkout, so their objects cannot collide either.
 
 **Write the output file incrementally.** A long decode that is interrupted
 (a killed process, an exhausted budget) loses everything not yet on disk.

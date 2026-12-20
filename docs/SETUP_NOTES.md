@@ -94,11 +94,8 @@ That is how it went: the tools became target-driven in nolf2src (step 1 is
 is github.com/nolffan/tools, carried as `ext/tools/` by nolf2src and cjacksrc,
 and by nolfsrc at a commit from before the target-driven tools.
 
-## Next steps
+## Building with Docker's group
 
-- **Reviewing:** `git status` here, and `git -C rez diff` for the `rez`
-  changes.
-- **Building:** `make` from a normal shell. In the setup session `make` was
-  run under `sg docker`, which passed Docker's group id to the container and
-  failed with a misleading "Value too large" error, so the same steps were
-  run with `docker run` directly. Running it normally uses your own group.
+Run `make` from a normal shell, which uses your own group. Under
+`sg docker`, the container gets Docker's group id, and the build fails with
+a misleading "Value too large" error.

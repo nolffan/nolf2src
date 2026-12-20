@@ -3,8 +3,8 @@
 The procedure for taking a run of functions nobody has written yet, typically
 a contiguous block of a retail image belonging to one module, from raw bytes
 to source. [09](09_codegen_patterns.md) is the codegen catalogue; this is the
-procedure. It is written so that it can be handed as-is to a contributor or an
-agent working one cluster. It was written in nolfsrc on NOLF1's engine; the
+procedure. It is written so that it can be handed as-is to a contributor who
+works one cluster. It was written in nolfsrc on NOLF1's engine; the
 addresses in its examples are NOLF1's `lithtech.exe` and `server.dll`, kept
 for the shapes they show.
 
@@ -20,12 +20,11 @@ for the shapes they show.
    Name unknowns by address (`sub_451720`, `m_Unknown54`).
 3. **Write your output INCREMENTALLY**, appending each function as you finish
    it. An interrupted session loses everything not yet on disk.
-4. **When several people or agents work clusters at once, keep them apart.**
-   Either give each its own worktree (`.worktrees/<name>` on its own branch,
-   as `docs/engine/PLAN.md` describes; `ext/tools/agentwt.sh` makes one), so each can build and measure its own work and
-   commit it there for merging, or have workers write one new source file each
-   and leave building and measuring to one person. Two builds in one tree
-   overwrite each other's objects.
+4. **When several people work clusters at once, keep them apart.**
+   Either give each one a checkout of their own on its own branch, so each
+   can build and measure their own work, or have each write one new source
+   file and leave building and measuring to one person. Two builds in one
+   tree overwrite each other's objects.
 5. If your file will be linked alongside others written in parallel, give
    every new symbol a unique suffix, so the objects cannot collide at link
    time.
@@ -307,8 +306,8 @@ what you VERIFIED | honest byte-identity confidence. Then which rows were not
 functions and why, which were already written, and anything unpinned, with the
 alternatives weighed.
 
-**Calibration: people and agents predict call agreement well and byte
-identity badly, and the error is almost always pessimistic.** Report what you
+**Calibration: people predict call agreement well and byte identity
+badly, and the error is almost always pessimistic.** Report what you
 verified, not what you expect. A well-evidenced "this row cannot be won, and
 here is why" is a good outcome: such findings have retired more work than the
 edits they replaced.

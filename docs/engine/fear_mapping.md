@@ -37,8 +37,8 @@ evidence:
   ilttexturestring, libltdiagnostics, ltcrashhandler, LTFontParams,
   ltgraphicscaps, ltrendererstats, memblockallocator, state_mgr and
   linuxoptim. Details: `fear/sdkdiff.txt`.
-* The Mac NOLF2 engine's embedded source paths (`lithtech/mac-nolf2-srcpaths.txt`,
-  from another agent) use this exact layout: `Source/Engine/Runtime/client/src/...`,
+* The Mac NOLF2 engine's embedded source paths (`lithtech/mac-nolf2-srcpaths.txt`)
+  use this exact layout: `Source/Engine/Runtime/client/src/...`,
   `render_a/src/sys/d3d/...`. 29 of its 31 runtime paths exist here. The two
   missing are `qtvideomgrimpl.cpp` and `render_a/.../pixelshadermgr.cpp`.
   The latter is NOLF2's D3D8 pixel-shader manager, which Jupiter later
@@ -345,7 +345,7 @@ renderer.
   For the Jupiter subsystems (CLTClient/CLTServer, interface manager, net,
   world BSP, .ltb models, the D3D8 render-block renderer, CUI), Jupiter
   wins outright.
-* **Mac NOLF2 engine symbols** (another agent's `lithtech/mac-nolf2-*`):
+* **Mac NOLF2 engine symbols** (`lithtech/mac-nolf2-*`):
   NOLF2-era names for exactly this tree. They are the best way to name the
   functions Jupiter changed (e.g. `pixelshadermgr.cpp`) and the
   NOLF2-only functions.

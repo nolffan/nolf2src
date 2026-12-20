@@ -216,7 +216,7 @@ The evidence CSVs change the denominator, so each row must carry evidence:
 | 10 | Upgrading nears: triage, compiler probes, a fix catalogue in payoff order, a budget ("one experiment per byte of delta") |
 | 11 | The third standard for functions of several KB: structural plus `callseq.py` and `census.py` |
 | 12 | The /O2 shape of source proven at /O1: positive nested guards, immediates as struct sizes, inline visibility under `/Ob1` |
-| 13 | The cluster procedure for agents: never guess, cite addresses, write incrementally, worktrees, unique suffixes, extent defects, and module identification ranked by reliability (cvar table > vtable > string pool > call graph) |
+| 13 | The cluster procedure: never guess, cite addresses, write incrementally, unique suffixes, extent defects, and module identification ranked by reliability (cvar table > vtable > string pool > call graph) |
 
 ### 1.6 Hard parts and lessons
 
@@ -244,7 +244,7 @@ The evidence CSVs change the denominator, so each row must carry evidence:
   canonicalising commutative float sums.
 - **d3d.ren.** A non-Microsoft compiler, unknown file boundaries and flag groups. The result
   was the lowest score (26%), despite the most files (227).
-- **Calibration.** People and agents predict byte identity pessimistically. Report what was
+- **Calibration.** People predict byte identity pessimistically. Report what was
   verified.
 
 ---

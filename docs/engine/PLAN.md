@@ -34,14 +34,9 @@ Background, in this directory:
   does). The modern build (`NOLF2SRC_MODERN`) may replace them, as nolfsrc
   does: FFmpeg for Bink video, OpenMiles where Miles is needed.
 - **Commits.** Small commits, each leaving the tree building.
-- **Agents.** One package per agent, in its own worktree
-  (`.worktrees/<package>`, branch `<package>`), Docker containers named
-  `<package>-*`. The merge into master, the score commit and the worktree's
-  removal are the coordinator's.
-- **Restarting.** The table below is the state. A package's agent updates its
-  own row and its notes section in its last commit; the coordinator updates
-  it on merge. To resume a package, start a new agent on its branch with this
-  file and its notes.
+- **State.** The table below is the state of each package. Its notes
+  section gives the details. To continue a package, start from this file
+  and its notes.
 
 ## Packages
 
@@ -90,8 +85,8 @@ Done. What there is now:
   read our objects from the link's `.rsp`, so they work as soon as the
   engine links through build.mk's `binary` macro. `libfndiff.py` is not
   adapted (NOLF2 ships no prebuilt library; ext/tools/README.md says so).
-  `agentwt.sh` makes worktrees the way this plan does (branch `<name>`,
-  hard links).
+  `agentwt.sh` makes a git worktree, with the untracked retail data and
+  toolchains hard-linked.
 - `progress/engine/`: `mac-functions.csv` / `mac-server-functions.csv`
   (every Mac engine and server function, demangled, with its Jupiter file
   and the evidence) and `mac_modules.md` (per module and file; the Jupiter
@@ -331,7 +326,7 @@ pairing), 0x48d4f0 (`udp_SaveIPClientPortMRU`, server package: retail
 calls it from one place and keeps it out of line, Jupiter calls it from
 two and /Ob2 inlines it) and 0x4af1d0 (`CSoundMgr::Get3DProviderLists`:
 retail does not inline `SoundSys`, ours does -- a source difference not
-found yet). The coordinator's progress-update has to accept them
+found yet). `make progress-update` has to accept them
 (ACCEPT_LOSSES=1). ServerDir.dll's unwritten count also moved 129 -> 131
 in this run; nothing here touches it.
 
@@ -534,7 +529,7 @@ addresses):
   Lithtech.exe identical 2441 -> 3665 (renderer 1372 of ~2020 functions,
   343 KB; drawprim 12), no recorded identical lost, but it FAILs on
   "unplaced functions went up, 3177 -> 4808": the renderer's objects
-  are new to the link. `make progress-update` (the coordinator's) records
+  are new to the link. `make progress-update` records
   it. The renderer is compiled with /Zm200 (VC6's default heap is too
   small for d3d_renderworld.cpp with STLport; no effect on code).
 
@@ -623,8 +618,8 @@ identical, server.dll 1,909 -> 2,399, ServerDir.dll 201 -> 207 (the
 patch above matches retail's). It FAILs on two counts, neither from this
 package: `sub_4aa8b0` (`CLTCommonServer::SetObjectFlags`, package 3's
 known register tie-break) and ServerDir.dll unwritten 129 -> 131 (already
-seen by package 4, before any change here). The coordinator's
-progress-update needs `ACCEPT_LOSSES=1`.
+seen by package 4, before any change here). `make progress-update`
+needs `ACCEPT_LOSSES=1`.
 
 **Left.** A client joining a dedicated server (ours or retail's) and
 LAN play; the launcher `NOLF2.exe` is still not put in the game; the
@@ -645,10 +640,8 @@ time (`binkvideomgrimpl.cpp`); no game DLL imports Bink. No OpenMiles:
 nothing in NOLF2 loads `mss32.dll` (snddrv.dll is DirectSound). The movies
 play (`ext/tools/playtest-movies.txt`, about 80 s of logos to the menu; the
 same with RAD's DLL); `linux-run.sh` turns them on when `MANIFEST.txt` lists our
-binkw32. **For the coordinator:** the main checkout needs `git submodule
-update --init ext/ffmpeg` before `make modern`; `ext/tools/agentwt.sh` now
-hard-links `ext/ffmpeg` into new worktrees (this one was populated the
-same way, from nolfsrc's checkout of the same commit).
+binkw32. `make modern` needs `git submodule update --init ext/ffmpeg`
+first; `ext/tools/agentwt.sh` hard-links `ext/ffmpeg` into a new worktree.
 
 **Launcher.** `NOLF2.exe` is installed in both builds, with
 `linux-run-launcher.sh` (registry values the installer wrote: `InstallDir`, and
@@ -669,12 +662,11 @@ launcher; M-L2 the launcher's `NOLF2Srv.exe`. `releasesrc.py diff` is
 empty; no file of net's or rendermatch's was touched (M-E2 is in
 render_a and left for later).
 
-**jupitersrc.** `src/Game/Libs/` (fetched SDK source) is hard-linked
-between worktrees, and `ext/tools/jupitersrc.py` wrote through the links: the
-net worktree (without the sierraup patch) unpatched `CServerDir_Titan.cpp`
-for every tree, and `make progress` here lost six ServerDir.dll
-functions. It now replaces files instead. Other worktrees keep sharing
-until they take this commit; rebuild ServerDir after merging.
+**jupitersrc.** `src/Game/Libs/` (fetched SDK source) can be hard-linked
+between checkouts, and `ext/tools/jupitersrc.py` wrote through the links: a
+checkout without the sierraup patch unpatched `CServerDir_Titan.cpp` for
+every checkout, and `make progress` lost six ServerDir.dll functions. It
+now replaces files instead.
 
 **Score.** `make progress` (check) passes: no recorded function lost,
 NOLF2.exe 309 as before. `make test` passes on the release build;
@@ -903,7 +895,7 @@ servers.
   function after it.
 - `make progress` fails, before and after this package, on six ServerDir.dll
   functions: `CServerDir_Titan.obj` built from the current
-  `src/Game/Libs/` (identical in every worktree since the jupitersrc
+  `src/Game/Libs/` (identical in every checkout since the jupitersrc
   rewrite) differs from the one the baseline was recorded from (WONAPI
   template destructors 93 -> 45 bytes, `IPAddr`'s copy constructor); not
   the order of `/YX`'s precompiled header (recompiling with the header in
@@ -1741,7 +1733,7 @@ What was left, and why:
 a tree with the old tables would score the new baseline wrong:
 `build/progress.sh` now rebuilds them (`build/reference.sh tables`) when
 `ext/tools/enumfuncs.py` is newer than they are, and enumfuncs writes a new file
-over the old one, never through a worktree's hard link.
+over the old one, never through a hard link.
 
 Left: 75 `small` rows (647 bytes), functions too short to place by bytes.
 WONAPI (middleware, not scored) was not examined: `exematch.py` finds
