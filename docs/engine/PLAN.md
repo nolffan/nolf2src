@@ -1049,8 +1049,8 @@ fresh build). Two causes, both fixed:
   is missing.)
 - **Anonymous-namespace numbers.** VC6 names an anonymous namespace
   `?%<source><number>` with a number drawn afresh on every compile (the
-  same file compiled twice gets two numbers, 7 to 10 digits; not the time,
-  the path or the text). WONAPI has three (`CDKey.cpp`, `CRC.cpp`,
+  same file compiled twice gets two numbers, 7 to 10 digits; it comes from
+  the time in seconds: see "The clock" below). WONAPI has three (`CDKey.cpp`, `CRC.cpp`,
   `QueueSocket.cpp`), in symbol names and, for `QueueSocket.cpp`, in an
   RTTI type name in a COMDAT data section, so the length moves code and
   data. `ext/tools/anonns.py` rewrites them, for the libraries `build.mk`'s
@@ -1060,6 +1060,18 @@ fresh build). Two causes, both fixed:
   for byte, but for the time stamp and the COMDAT checksums. Whether the
   length alone moves any of the six was not separated from the first
   cause; with both fixed, fresh WONAPI and ServerDir objects score 207.
+- **The clock.** The pinned names were not sufficient. The number comes from
+  the time of the compile, in seconds, and VC6 orders a file's static
+  variables by their names. So the order in `Auth.obj` changed with the
+  second of the compile, before `anonns.py` saw the object. In 60 compiles,
+  one each second, its `.bss` was 450, 454, 457 or 458 bytes long, and the
+  450-byte one had two orders. Thus a full build failed at random with "the
+  compiled ServerDir.dll is not assets/serverdir/'s". The number of jobs and
+  the order of the compiles are not the cause. `build.mk` now compiles
+  WONAPI with a fixed clock (`FIXED_CLOCK`, `build/fixedclock.c`). The same
+  time gives the same object, byte for byte. 1000000005 gives the committed
+  DLL. If the source or the flags of WONAPI change, find the time again:
+  build with `FIXED_CLOCK=<n>` and run `build/serverdir.py check`.
 
 ### 10. release
 

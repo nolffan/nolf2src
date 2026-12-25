@@ -164,11 +164,23 @@ TOOLS :=
 # $(call compile,<object>,<working dir>,<source as spelled>,<env>,<exe>,<flags>,<prefix>)
 # One compile: `<exe> <flags> <source> $(NOLF2SRC_CFLAGS)` in <working dir>
 # (the variant flags last: /Oy- must follow the /O2 that implies /Oy).
+#
+# VC6 makes the number in an anonymous namespace's name from the time, in
+# seconds, and orders a file's static variables by their names. So the layout
+# of WONAPI's Auth.obj, and of ServerDir.dll, changed with the second of the
+# compile. The release build compiles WONAPI with a fixed clock
+# (build/fixedclock.c), at a time that gives the layout of
+# assets/serverdir/ServerDir.dll. It starts Wine's loader directly: the
+# `wine` command is a script for a 64-bit shell, and the object is 32-bit.
+FIXED_CLOCK    := 1000000005
+FIXED_CLOCK_SO := .build/fixedclock.so
+fixed_clock = $(if $(NOLF2SRC_CFLAGS),,$(findstring /libs/WonAPI/,$(1)))
+cl_loader = $(if $(call fixed_clock,$(1)),FIXEDCLOCK=$(FIXED_CLOCK) LD_PRELOAD=$(ROOT)/$(FIXED_CLOCK_SO) /usr/lib/wine/wine,$(WINE))
 define compile
 OBJECTS += $(1)
-cmd_$(1) := cd $(2) && $(4) $(WINE) $(5) $(call q,$(6) $(3) $(NOLF2SRC_CFLAGS))
+cmd_$(1) := cd $(2) && $(4) $(call cl_loader,$(1)) $(5) $(call q,$(6) $(3) $(NOLF2SRC_CFLAGS))
 DEPSPEC += $(subst $(space),|,$(1)$(tab)$(2)$(tab)$(3)$(tab)$(strip $(6)))
-$(1): $$(call cmd_changed,$(1)) | $(7)
+$(1): $$(call cmd_changed,$(1)) $(if $(call fixed_clock,$(1)),$(FIXED_CLOCK_SO)) | $(7)
 endef
 
 # $(call tool,<output>,<prerequisites>,<command>): any other build step
@@ -191,8 +203,8 @@ endef
 
 # $(call library,<lib>,<project dir>,<flags>,<objects>,<objects as the project dir sees them>)
 # A library PINNED_LIBS names has its objects' anonymous-namespace numbers,
-# which VC6 draws afresh on every compile, pinned first (ext/tools/anonns.py):
-# their length moves ServerDir.dll's layout, and a scored build has to be
+# which VC6 makes from the time of the compile (FIXED_CLOCK above), pinned
+# first (ext/tools/anonns.py): their length moves ServerDir.dll's layout, and a scored build has to be
 # reproducible. Only the release build is: a variant (NOLF2SRC_CFLAGS set) is
 # never scored, and with /Z7 the debug records hold the names too, which the
 # tool refuses to half-pin.
@@ -309,6 +321,11 @@ $(OBJECTS):
 	done; exit $$rc
 	@test -f $@ || { echo "error: $@ was not built" >&2; exit 1; }
 	@printf '%s\n' '$(subst ','\'',$(cmd_$@))' > $@.cmd
+
+$(FIXED_CLOCK_SO): build/fixedclock.c
+	@echo "   GEN  $@"
+	@mkdir -p $(@D) && gcc -m32 -O2 -fPIC -shared -nostdlib -fno-stack-protector \
+	  -Wall -Wextra -Wl,-z,noexecstack -o $@ $<
 
 $(TOOLS):
 	@echo "   GEN  $@"
