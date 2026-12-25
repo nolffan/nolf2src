@@ -1372,6 +1372,11 @@ BEGIN
     IDS_HELP_MODERN_ANTIALIAS "Smooth the edges of 3D objects, full screen or in a window. More samples take more of the graphics card."
     IDS_MODERN_CINEMATICS43 "4:3 cinematics"
     IDS_HELP_MODERN_CINEMATICS43 "On a wide screen, show the cutscenes in 4:3, as they were framed, with black bars at the sides."
+    IDS_MODERN_SHOWFPS      "Show frame rate"
+    IDS_HELP_MODERN_SHOWFPS "Show the frame rate in play, at the top left, top centre or top right of the screen."
+    IDS_MODERN_LEFT         "Left"
+    IDS_MODERN_CENTRE       "Centre"
+    IDS_MODERN_RIGHT        "Right"
 END
 #endif
 #endif    // English (U.S.) resources

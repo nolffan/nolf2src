@@ -305,10 +305,17 @@ LTBOOL CScreenDisplay::Build()
 	// M-G36: cutscenes in 4:3
 	CLTGUIToggle *pCine = AddToggle(IDS_MODERN_CINEMATICS43,IDS_HELP_MODERN_CINEMATICS43,kGap,&m_bModernCinematics43);
 
+	// M-G44: the frame-rate counter, and where (issue #9)
+	CLTGUICycleCtrl *pShowFps = AddCycle(IDS_MODERN_SHOWFPS,IDS_HELP_MODERN_SHOWFPS,kGap,&m_nModernShowFps);
+	pShowFps->AddString(LoadTempString(IDS_OFF));
+	pShowFps->AddString(LoadTempString(IDS_MODERN_LEFT));
+	pShowFps->AddString(LoadTempString(IDS_MODERN_CENTRE));
+	pShowFps->AddString(LoadTempString(IDS_MODERN_RIGHT));
+
 	// Six more lines at the screen's size reach into the help text: the
 	// modern lines take a smaller size, one under the other.
 	uint8 nModernFontSize = (uint8)((g_pLayoutMgr->GetScreenFontSize((eScreenID)m_nScreenID) * 4) / 5);
-	CLTGUICycleCtrl *apModernCycles[] = { pWindowed, pBackground, LTNULL, pLimit, pAntiAlias, pCine };
+	CLTGUICycleCtrl *apModernCycles[] = { pWindowed, pBackground, LTNULL, pLimit, pAntiAlias, pCine, pShowFps };
 	LTIntPt modernPos = pWindowed->GetBasePos();
 	for (int nModern = 0; nModern < sizeof(apModernCycles) / sizeof(apModernCycles[0]); nModern++)
 	{
@@ -325,7 +332,7 @@ LTBOOL CScreenDisplay::Build()
 	}
 
 	// the frame takes in the new lines
-	int nModernBottom = pCine->GetBasePos().y + pCine->GetBaseHeight();
+	int nModernBottom = pShowFps->GetBasePos().y + pShowFps->GetBaseHeight();
 	if (nModernBottom > frameRect.bottom)
 		pFrame->SetSize(nWd,(nModernBottom - frameRect.top) + 8);
 #endif
@@ -890,6 +897,15 @@ void CScreenDisplay::ModernReadOptions()
 		m_pResolutionCtrl->Enable(m_nModernWindowMode != kModernBorderless);
 	m_bModernRunInBackground = (GetConsoleInt("RunInBackground",0) != 0);
 	m_bModernCinematics43 = (GetConsoleInt("RestrictCinematicsTo4x3",GetConsoleInt("Cinematics43",0)) != 0);
+	// ShowFramerate: 0 off, 1 centre (as it always was), 2 left, 3 right;
+	// the menu's order is off, left, centre, right
+	switch (GetConsoleInt("ShowFramerate",0))
+	{
+		case 1:  m_nModernShowFps = 2; break;
+		case 2:  m_nModernShowFps = 1; break;
+		case 3:  m_nModernShowFps = 3; break;
+		default: m_nModernShowFps = 0; break;
+	}
 
 	m_nModernFovY = (int)(GetConsoleFloat("FovY",78.0f) + 0.5f);
 	m_nModernFovY = LTCLAMP(m_nModernFovY,kModernFovYMin,kModernFovYMax);
@@ -966,6 +982,10 @@ void CScreenDisplay::ModernApplyOptions(bool bNewWindow)
 {
 	WriteConsoleInt("RunInBackground",m_bModernRunInBackground ? 1 : 0);
 	WriteConsoleInt("RestrictCinematicsTo4x3",m_bModernCinematics43 ? 1 : 0);
+	{
+		static const int s_anShowFramerate[] = { 0, 2, 1, 3 };	// menu order -> ShowFramerate
+		WriteConsoleInt("ShowFramerate",s_anShowFramerate[m_nModernShowFps < 4 ? m_nModernShowFps : 0]);
+	}
 	WriteConsoleFloat("MaxFPS",(float)kModernFrameLimits[m_nModernFrameLimit]);
 
 	// The horizontal angle keeps retail's shape (90 by 78: the tangents'

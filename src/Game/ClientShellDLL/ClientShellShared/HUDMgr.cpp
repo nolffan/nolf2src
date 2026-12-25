@@ -33,7 +33,8 @@ CHUDScores*			g_pScores = LTNULL;
 
 // MODERN.md M-G44: the frame rate, at the top of the screen, averaged over
 // the last 30 frames, while ShowFramerate is set (a console variable; 0
-// unless set).
+// unless set): 1 at the top centre, 2 at the top left, 3 at the top right
+// (issue #9), in the corners of the screen itself, not of the 4:3 page.
 namespace
 {
 	const int					kModernFpsFrames = 30;
@@ -47,7 +48,8 @@ static void ModernRenderFramerate()
 	s_afModernFrameTimes[s_nModernFrame] = g_pLTClient->GetFrameTime();
 	s_nModernFrame = (s_nModernFrame + 1) % kModernFpsFrames;
 
-	if (GetConsoleInt("ShowFramerate",0) == 0)
+	int nShowFramerate = GetConsoleInt("ShowFramerate",0);
+	if (nShowFramerate == 0)
 		return;
 
 	float fTotal = 0.0f;
@@ -62,13 +64,28 @@ static void ModernRenderFramerate()
 		s_pModernFpsStr = g_pFontManager->CreateFormattedPolyString(g_pInterfaceResMgr->GetFont(0),szFps);
 		if (!s_pModernFpsStr)
 			return;
-		s_pModernFpsStr->SetAlignmentH(CUI_HALIGN_CENTER);
 	}
 	else
 		s_pModernFpsStr->SetText(szFps);
 
 	s_pModernFpsStr->SetCharScreenHeight((uint8)(12.0f * g_pInterfaceResMgr->GetYRatio()));
-	float x = 320.0f * g_pInterfaceResMgr->GetXRatio() + (float)g_pInterfaceResMgr->GetXOffset();
+	float fMargin = 4.0f * g_pInterfaceResMgr->GetYRatio();
+	float x;
+	if (nShowFramerate == 2)
+	{
+		s_pModernFpsStr->SetAlignmentH(CUI_HALIGN_LEFT);
+		x = fMargin;
+	}
+	else if (nShowFramerate == 3)
+	{
+		s_pModernFpsStr->SetAlignmentH(CUI_HALIGN_RIGHT);
+		x = (float)g_pInterfaceResMgr->GetScreenWidth() - fMargin;
+	}
+	else
+	{
+		s_pModernFpsStr->SetAlignmentH(CUI_HALIGN_CENTER);
+		x = 320.0f * g_pInterfaceResMgr->GetXRatio() + (float)g_pInterfaceResMgr->GetXOffset();
+	}
 	float y = 2.0f * g_pInterfaceResMgr->GetYRatio();
 	s_pModernFpsStr->SetPosition(x + 1.0f, y + 1.0f);
 	s_pModernFpsStr->SetColor(argbBlack);

@@ -10,6 +10,9 @@ covers each change in detail, under its item number (M-E1, M-G2 and so on).
 
 ## Unreleased
 
+- **The frame-rate counter can go in a corner.** Display > Show frame rate
+  is Off, Left, Centre or Right (`ShowFramerate` 0 to 3; 1, the centre,
+  as before). (M-G44, issue #9)
 - **No settings in the registry.** The launcher, the game and the
   dedicated server keep their settings (the launcher's options, the last
   profile, the finished game's chapter list, the mod) in `launcher.ini`

@@ -101,6 +101,7 @@ private:
 	uint8							m_nModernWindowMode;	// full screen, window, borderless
 	LTBOOL							m_bModernRunInBackground;
 	LTBOOL							m_bModernCinematics43;	// M-G36
+	uint8							m_nModernShowFps;		// M-G44: off, left, centre, right
 	int								m_nModernFovY;
 	uint8							m_nModernFrameLimit;	// index into kModernFrameLimits
 	uint8							m_nModernAntiAlias;		// index into kModernAntiAlias (M-E13)

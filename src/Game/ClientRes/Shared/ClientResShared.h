@@ -1048,6 +1048,11 @@
 #define IDS_HELP_MODERN_ANTIALIAS       31009
 #define IDS_MODERN_CINEMATICS43         31010
 #define IDS_HELP_MODERN_CINEMATICS43    31011
+#define IDS_MODERN_SHOWFPS              31012
+#define IDS_HELP_MODERN_SHOWFPS         31013
+#define IDS_MODERN_LEFT                 31203
+#define IDS_MODERN_CENTRE               31204
+#define IDS_MODERN_RIGHT                31205
 #endif
 
 // Next default values for new objects
