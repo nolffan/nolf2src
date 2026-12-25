@@ -166,6 +166,8 @@ This project builds on the work of others:
   [`docs/MODERN.md`](docs/MODERN.md) names the Modernizer change behind
   each one. The modern build reimplements them rather than copying its code
   (`docs/MODERN.md`, "Rules for this work").
+- **333networks** (<https://333networks.com>), whose public master server
+  replaces Sierra's for the Internet server list.
 - **FFmpeg** (<https://ffmpeg.org>), on which the modern build's Bink player
   is built.
 - **Wine** and **Proton**, which run the game on Linux and the Steam Deck.

@@ -95,6 +95,7 @@ NOLF2 no longer has are listed at the end, so nobody looks again.
 * [`CPacket_Read::ReadString` leaves a cut string unterminated](#cpacket_readreadstring-leaves-a-cut-string-unterminated) (M-E43)
 * [`CD3DDrawPrim::SetCamera` hands `SetViewport` an unset width and height](#cd3ddrawprimsetcamera-hands-setviewport-an-unset-width-and-height) (M-E68; in part)
 * [Batched screen-space textured quads take every vertex's colour from the first](#batched-screen-space-textured-quads-take-every-vertexs-colour-from-the-first) (M-E68)
+* [The join screen waits without end when the server list fails](#the-join-screen-waits-without-end-when-the-server-list-fails) (M-E6)
 
 Every other entry says under its heading why it is not fixed. Most are
 left as retail on purpose: the snow volumes, sprite systems and particle
@@ -110,6 +111,18 @@ viewport and the multiplayer entries not marked fixed are still open.
 ---
 
 ## Wrong results
+
+### The join screen waits without end when the server list fails
+`CScreenJoin::Update_State_UpdateDir` ·
+`src/Game/ClientShellDLL/TO2/ScreenJoin.cpp`
+
+> **FIXED in the modern build** (`NOLF2SRC_MODERN`, MODERN.md M-E6): the
+> screen shows the error and goes back to its usual state.
+
+When the request for the Internet server list fails, the case for the error
+does nothing (its comment says "NYI"). The screen stays in the state that
+waits for the list, under the "Querying servers" box, and only Escape
+leaves it.
 
 ### The launcher starts a dedicated server that does not exist
 `NOLF2.exe`, string table `IDS_SERVEREXE`, used by `CLauncherDlg::LaunchGame` ·

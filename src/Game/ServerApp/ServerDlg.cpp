@@ -355,7 +355,7 @@ bool CServerDlg::RunServer()
 		( LPCTSTR )m_sServerName, ( LPCTSTR )m_sGameType, sAddress[0] ? sAddress : "this machine",
 		( unsigned )nPort, ( unsigned )m_nMaxPlayers,
 		m_ServerGameOptions.m_bLANOnly ? "LAN only" :
-		"LAN and Internet (no Internet list: players join by address)" );
+		"LAN and Internet" );
 #endif
 
 	return true;

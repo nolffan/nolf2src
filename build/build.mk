@@ -75,8 +75,13 @@ PROJECTS_WANTED := ClientShellDLL Object ClientFxDLL ClientRes ServerRes ServerA
 # (build/jupiter.sh; build/all.sh does, first). NOLF2SRC_SERVERDIR=prebuilt
 # (a build without the SDK, NODISCS=1) leaves it out: build/all.sh puts the
 # committed assets/serverdir/ServerDir.dll where it would go.
+#
+# The modern build's is another one, src/modern/serverdir/ (docs/MODERN.md
+# M-E6), which needs neither the SDK nor the committed DLL.
 NOLF2SRC_SERVERDIR ?=
-SERVERDIR_WANTED := $(if $(filter prebuilt,$(NOLF2SRC_SERVERDIR)),,ServerDir)
+SERVERDIR_MODERN := $(findstring NOLF2SRC_MODERN,$(NOLF2SRC_CFLAGS))
+SERVERDIR_DSW    := $(if $(SERVERDIR_MODERN),src/modern/serverdir,src/Game/Libs/ServerDir)/ServerDir.dsw
+SERVERDIR_WANTED := $(if $(SERVERDIR_MODERN),ServerDir,$(if $(filter prebuilt,$(NOLF2SRC_SERVERDIR)),,ServerDir))
 
 # The engine's sound driver, SndDrv.dll, of which Monolith's release has
 # nothing: src/Engine/snddrv/snddrv.dsw (written for this project) builds it
@@ -246,10 +251,10 @@ endif
 include $(DEPDIR)/projects.mk
 
 ifneq ($(SERVERDIR_WANTED),)
-ifeq ($(wildcard $(ROOT)/src/Game/Libs/WONAPI/WONAPI.dsp),)
+ifeq ($(SERVERDIR_MODERN)$(wildcard $(ROOT)/src/Game/Libs/WONAPI/WONAPI.dsp),)
 $(error src/Game/Libs/WONAPI/ is missing -- the Jupiter SDK's source is put there by ext/tools/jupitersrc.py (build/all.sh runs it))
 endif
-DSP_OK := $(shell python3 ext/tools/dsp2mk.py src/Game/Libs/ServerDir/ServerDir.dsw Final $(DEPDIR)/serverdir.mk $(SERVERDIR_WANTED) 2>$(DEPDIR)/dsp2mk-serverdir.log && echo ok)
+DSP_OK := $(shell python3 ext/tools/dsp2mk.py $(SERVERDIR_DSW) Final $(DEPDIR)/serverdir.mk $(SERVERDIR_WANTED) 2>$(DEPDIR)/dsp2mk-serverdir.log && echo ok)
 ifneq ($(DSP_OK),ok)
 $(error ext/tools/dsp2mk.py failed: $(file <$(DEPDIR)/dsp2mk-serverdir.log))
 endif

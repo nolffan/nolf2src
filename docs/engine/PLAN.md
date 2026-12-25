@@ -672,10 +672,10 @@ now replaces files instead.
 NOLF2.exe 309 as before. `make test` passes on the release build;
 `playtest-newgame.txt` and `playtest-movies.txt` pass on the modern one.
 
-**Left** (`docs/MODERN.md`, todo): Internet play without the WON servers
-(M-E6). Since this package, these items are done: menus and HUD at wide
+**Left** (`docs/MODERN.md`, todo): nothing of this package. Since this package, these items are done: menus and HUD at wide
 resolutions (M-G2), windowed mode at any size (M-E2), mouse look (M-E3),
-high frame rates (M-E4), the console (M-E5) and the FOV option (M-G4).
+high frame rates (M-E4), the console (M-E5), the FOV option (M-G4) and
+Internet play without the WON servers (M-E6).
 
 ### 9a. net
 
@@ -917,7 +917,7 @@ M-E1, M-E15, M-G35 (wide screens); M-E2, M-G40..M-G44, M-E4, M-G4
 package 13's cause); M-E13 with K1, M-G34, M-G36, M-G45, M-G50. Decided:
 M-G3, M-G21, M-G24, M-G28, M-G29, M-G32, M-G37, M-G49 and the black
 window (nothing to do). Left: M-E5 (the console), M-E6 (Internet play
-through a GameSpy-style master), M-G47 (controllers, with K8), M-G46
+through a GameSpy-style master; done since), M-G47 (controllers, with K8), M-G46
 (jukebox, with K2, K5-K7), M-G38 (the damage flash is a really-close
 ClientFX sprite sized for 4:3; widening it needs a scale on the FX or a
 HUD item). Not ported: M-G31, M-G33.

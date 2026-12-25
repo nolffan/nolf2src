@@ -1115,6 +1115,14 @@ void CScreenJoin::Update_State_UpdateDir()
 		}
 		case IServerDirectory::eStatus_Error : 
 {
+#ifdef NOLF2SRC_MODERN
+			// MODERN.md M-E6: say so, and let the player try again (retail
+			// waited here for ever)
+			MBCreate mb;
+			g_pInterfaceMgr->ShowMessageBox(pServerDir->GetLastRequestResultString(),&mb);
+			pServerDir->ProcessRequestList();
+			ChangeState(eState_Waiting);
+#endif
 			// Whoops, something went wrong.
 			// Drop out of this screen with an error
 			// NYI

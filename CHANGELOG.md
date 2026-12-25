@@ -10,6 +10,10 @@ covers each change in detail, under its item number (M-E1, M-G2 and so on).
 
 ## Unreleased
 
+- **Internet play through 333networks.** The Internet server list works
+  again. Sierra's servers are gone; the modern build uses the community
+  master server of 333networks (333networks.com). To host, open two UDP
+  ports: 27888 and 27889. (M-E6)
 - **The frame-rate counter can go in a corner.** Display > Show frame rate
   is Off, Left, Centre or Right (`ShowFramerate` 0 to 3; 1, the centre,
   as before). (M-G44, issue #9)
@@ -251,6 +255,10 @@ covers each change in detail, under its item number (M-E1, M-G2 and so on).
 
 ### Multiplayer
 
+- **Internet play through 333networks.** The Internet server list works
+  again. Sierra's servers are gone; the modern build uses the community
+  master server of 333networks (333networks.com). To host, open two UDP
+  ports: 27888 and 27889. (M-E6)
 - **No CD key.** Sierra's key servers are gone, so retail could no longer
   join an Internet server, or any server by address. The key check and the
   key field are gone. (M-G17)
@@ -311,7 +319,5 @@ These retail bugs are fixed (details in
 
 ### Not included
 
-- The Internet server list (M-E6): Sierra's servers are gone; LAN play and
-  direct joins work.
 - The damage flash on wide screens (M-G38), a jukebox (M-G46), controller
   rumble (M-G64) and on-screen button prompts (M-G65).

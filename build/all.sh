@@ -239,7 +239,9 @@ else
 fi
 
 SERVERDIR_BUILT=src/Game/built/Final/libs/ServerDir/ServerDir.dll
-if [ -n "$NODISCS" ]; then
+if [[ "${NOLF2SRC_CFLAGS:-}" == *NOLF2SRC_MODERN* ]]; then
+    step "2b. the modern ServerDir.dll is compiled from src/modern/serverdir/ (docs/MODERN.md M-E6)"
+elif [ -n "$NODISCS" ]; then
     step "2b. no Jupiter SDK: the committed ServerDir.dll, assets/serverdir/ -> $(dirname "$SERVERDIR_BUILT")/"
     # where the compile puts its own (build/build.mk then leaves it out), so
     # that make progress-ci finds it there with its link map; without the

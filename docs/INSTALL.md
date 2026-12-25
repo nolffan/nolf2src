@@ -426,16 +426,20 @@ typed in the chat line (`T`) during play, e.g. `god`.
 
 ## Multiplayer
 
-Sierra's servers for the Internet server list are gone, so the list is
-empty. LAN games and joining a server by its address work. The modern build
-does not play with retail 1.3 players and servers: the game code differs,
-which the handshake checks.
+Sierra's servers for the Internet server list are gone. The modern build
+uses the list of 333networks (333networks.com), a community master server.
+In the legacy build the list is empty. LAN games and joining a server by
+its address work in both. You can join only the servers of your own build;
+the version filter of the list hides the others. The modern build does not
+play with retail 1.3 players and servers: the game code differs, which the
+handshake checks.
 
 ## A dedicated server
 
 The game directory also has the game's stand-alone server, `NOLF2Srv.exe`:
 a server with no player of its own, which keeps hosting a game for others
-to join over the LAN or by its address.
+to join over the LAN, from the Internet server list (modern build) or by
+its address.
 
 Its settings are a player profile's: the game type, missions, number of
 players, port, password and options that the game's Multiplayer > Host
@@ -471,7 +475,8 @@ legacy build writes it only with `+errorlog 1` (`linux-server.sh` passes
 that).
 
 The server answers on UDP port 27888 (or the profile's port, or `-port`):
-let it through the firewall for players on other machines. It runs until
+let it through the firewall for players on other machines. For the Internet
+server list (modern build, and not a LAN-only game), also open the UDP port
+above it (27889), and forward both ports in the router. It runs until
 Stop Server is clicked, or the process is ended (Ctrl+C for
-`linux-server.sh`). The Internet server list is gone (above), so players
-outside the LAN join it by its address.
+`linux-server.sh`).

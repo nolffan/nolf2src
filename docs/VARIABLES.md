@@ -217,6 +217,7 @@ variable of its own.
 | `BandwidthTargetClient` | 256000 | Your send bandwidth, bits a second. The profile's connection setting (player set-up) writes it; on a LAN the most. |
 | `CSendRate` | 15 | Your position updates to the server a second. |
 | `IgnoreTaunts` | 0 | 1 neither plays nor sends taunts. |
+| `MasterServer` | `master.333networks.com` | **Modern:** the host of the Internet server list; `none` turns it off. Set it in `autoexec.cfg`, or with `+MasterServer` on the command line (`NOLF2Srv.exe` too) (M-E6). |
 
 The player's name, model and the host's game settings are in the profile, not
 in variables.
